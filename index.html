@@ -82,6 +82,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-o
   <img id="bg" src="assets/bg_spring.jpg" alt="">
   <div id="paper"></div>
   <figure id="dimg" style="margin:0"><img id="dimgI" src="" alt="일기장에 붙인 주인공 그림"></figure>
+  <svg id="prop" viewBox="0 0 80 70" aria-hidden="true" style="position:absolute;left:7%;top:73%;width:9%;display:none"><ellipse cx="40" cy="66" rx="34" ry="4" fill="rgba(0,0,0,.35)"/><path d="M14 30q0-22 26-22t26 22v30q0 6-6 6H20q-6 0-6-6z" fill="#2f5f8f"/><path d="M22 36h36v18q0 4-4 4H26q-4 0-4-4z" fill="#e07a2f"/><path d="M28 10q12-10 24 0" stroke="#24476b" stroke-width="5" fill="none"/><rect x="34" y="38" width="12" height="4" rx="2" fill="#f4d9b0"/><path d="M14 34l-6 20M66 34l6 20" stroke="#24476b" stroke-width="5"/></svg>
   <canvas id="fx"></canvas>
   <div id="water"></div><div id="dark"></div>
   <div id="fog"></div><div id="red"></div>
@@ -247,6 +248,7 @@ const HOT=[
    {id:"elev",l:75,t:38,w:9,h:25,name:"엘리베이터",tip:"버튼에 불은 들어와 있다. 하지만 물이 들어가거나 정전이 되면…?"},
    {id:"stairB",l:88,t:32,w:11,h:33,name:"오른쪽 계단 문",tip:"한 단 높은 곳에 있는 계단 문. 문 앞은 아직 말라 있다."} ],
  [ {id:"window",l:2,t:6,w:26,h:62,name:"창문",tip:"눈이 창문 높이 절반까지 쌓였다. 바깥은 온통 하얗다."},
+   {id:"mybag",l:6,t:71,w:11,h:18,name:"내 가방",tip:"봄부터 들고 다닌 내 생존 가방. 손전등이 들어 있다."},
    {id:"gas",l:32,t:30,w:5,h:14,name:"가스 밸브",tip:"노란 가스관의 밸브. 정전이어도 가스는 나온다."},
    {id:"stove",l:34,t:45,w:11,h:8,name:"가스레인지",tip:"가스레인지. 추워도 난로 대신 켜 두면 위험하다고 배웠다."},
    {id:"faucet",l:45,t:38,w:5,h:11,name:"수도꼭지",tip:"한파에는 물을 아주 졸졸 흐르게 틀어 두면 수도관이 얼어 터지는 걸 막을 수 있다고 들었다."},
@@ -318,9 +320,9 @@ const P={
    why:"대피하지 못했을 때는 낙엽·나뭇가지 등이 없는 곳에서, 주변 낙엽을 긁어낸 뒤 얼굴을 가리고 불길이 지나갈 때까지 엎드려요."},
  7:{type:"multi",title:"집에 돌아와서",
    story:"무사히 집에 왔어요! 오후부터 황사도 시작됐어요. 집에서 할 일을 <b>모두</b> 고르세요.",
-   items:[["손과 몸을 깨끗이 씻는다",1],["특히 눈·코·입을 깨끗이 씻는다",1],["밖에서 입은 옷은 털고 세탁한다",1],["걱정하는 친척에게 무사하다고 알린다",1],["연기 냄새를 빼려고 창문을 활짝 연다",0],["피곤하니 씻지 않고 바로 잔다",0],["쓴 보건용 마스크를 빨아서 다시 쓴다",0],["눈이 따가우니 손으로 세게 비빈다",0]],
+   items:[["손과 몸을 깨끗이 씻는다",1],["특히 눈·코·입을 깨끗이 씻는다",1],["밖에서 입은 옷은 털고 세탁한다",1],["밖에서 쓴 보건용 마스크는 버린다",1],["연기 냄새를 빼려고 창문을 활짝 연다",0],["피곤하니 씻지 않고 바로 잔다",0],["쓴 보건용 마스크를 빨아서 다시 쓴다",0],["눈이 따가우니 손으로 세게 비빈다",0]],
    hint:"교과서 황사 그림의 말풍선을 떠올려 봐. 그리고 오후부터 황사가 시작됐다는 걸 잊지 마.",
-   why:"집에 돌아오면 손과 몸, 특히 눈·코·입을 깨끗이 씻어요. 황사 때는 창문을 닫아요. 보건용 마스크는 빨면 먼지를 거르는 기능이 떨어져 다시 쓰지 않아요."},
+   why:"집에 돌아오면 손과 몸, 특히 눈·코·입을 깨끗이 씻어요. 황사 때는 창문을 닫아요. 보건용 마스크는 한 번 쓰고 버리는 제품이에요. 빨면 먼지를 거르는 기능이 떨어져요."},
  // ---------- 여름 ----------
  8:{type:"num",title:"에어컨 리모컨",unit:"℃",
    gen:()=>({t:R(31,36),h:R(60,85),hr:R(1,4)}),ans:I=>String(I.t-5),
@@ -524,7 +526,7 @@ function tick(){
 }
 setInterval(tick,500);
 $("#muteB").onclick=()=>{muted=!muted;try{localStorage.setItem(KEY+"-mute",muted?"1":"0")}catch(e){};hud();ambSet(curAmb);if(!muted)SFX.tap()};
-$("#bagB").onclick=()=>{SFX.tap();const sc=SC[S.i],useT=sc.look==="torch";
+$("#bagB").onclick=()=>{SFX.tap();const useT=false;
  const m=modal(`<h2 style="font-size:28px">🎒 생존 가방</h2>${S.bag.length?`<div class="bagl">${S.bag.map(b=>`<div>${esc(b)}${useT&&b==="손전등"?`<button data-use="torch">켜기</button>`:""}</div>`).join("")}</div><p style="color:var(--mute);font-size:14px">가방 속 물건은 다음 계절에도 쓸 수 있어요.</p>`:`<p>아직 비어 있어요.</p>`}`,[["닫기",null]]);
  const u=m.querySelector("[data-use]");if(u)u.onclick=()=>{m.remove();S.torch=1;SFX.tap();save();go()};
 };
@@ -577,7 +579,7 @@ function setStage(sc){
  FX=sc.mode==="stage"?(sc.fx||{}):{};
  if(sc.mode==="diary"||!FX.smoke){parts=[]}
  const p=sc.pz&&P[sc.pz];
- curAmb=Math.max(FX.smoke||0,FX.water?.5:0,p&&p.live==="quake"?.6:0);ambSet(curAmb);
+ curAmb=p&&p.live?.55:sc.call?0:Math.min(.1,(FX.smoke||0)*.12+(FX.water?.06:0));ambSet(curAmb);
  bg.style.transform=FX.pan?"scale(1.45)":"none";
  bg.style.filter=FX.pan?"saturate(.8) brightness(.85)":"none";
  bg.classList.toggle("quake",!!(p&&p.live==="quake"));
@@ -588,6 +590,7 @@ function setStage(sc){
  if(!(p&&p.live))$("#red").style.opacity=0;
  $("#hot").innerHTML=sc.mode==="stage"&&!FX.pan?HOT[sc.ch].map(h=>`<button class="hs" data-h="${h.id}" style="left:${h.l}%;top:${h.t}%;width:${h.w}%;height:${h.h}%" aria-label="${h.name} 살펴보기"></button>`).join(""):"";
  $("#hot").querySelectorAll(".hs").forEach(b=>b.onclick=()=>inspect(b.dataset.h));
+ $("#prop").style.display=sc.mode==="stage"&&sc.ch===2?"block":"none";
  $("#tip").hidden=true;
 }
 function inspect(id){
@@ -595,6 +598,10 @@ function inspect(id){
  S.found[sc.ch+id]=1;save();
  if(sc.ch===0&&id==="sign")return signZoom();
  if(sc.ch===0&&id==="bag")return $("#bagB").click();
+ if(id==="mybag"&&sc.look==="torch"&&!S.torch){
+  const tp=$("#tip");tp.innerHTML=`<b>내 가방</b>손으로 더듬어 보니 내 생존 가방이다! 안에서 손전등을 꺼내 켰다.`;tp.hidden=false;
+  tp.style.left=h.l+"%";tp.style.top="50%";S.torch=1;save();$("#dark").classList.add("torch");SFX.tap();
+  clearTimeout(tp._t);tp._t=setTimeout(()=>{tp.hidden=true;go()},2200);return}
  const tp=$("#tip");
  const dark=FX.dark&&!S.torch;
  tp.innerHTML=dark?`<b>???</b>너무 깜깜해서 잘 안 보인다.`:`<b>${h.name}</b>${h.tip}`;tp.hidden=false;
@@ -663,7 +670,7 @@ function puzzle(no){
  if(!S.pStart[no]){S.pStart[no]=Date.now();save()}
  const story=typeof p.story==="function"?p.story(I):p.story;
  let body="";
- if(p.type==="multi"){ans=new Set();body=`<div class="opts">${I.ord.map(k=>`<button class="opt" data-k="${k}"><span class="bx">✓</span><span>${esc(p.items[k][0])}</span></button>`).join("")}</div>`}
+ if(p.type==="multi"){ans=new Set();body=`<p class="gnote" style="font-size:15px;font-weight:700">정답 카드 <b>${p.items.filter(x=>x[1]).length}장</b>을 고르세요 · 지금 <b id="cntSel">0</b>장 골랐어요</p><div class="opts">${I.ord.map(k=>`<button class="opt" data-k="${k}"><span class="bx">✓</span><span>${esc(p.items[k][0])}</span></button>`).join("")}</div>`}
  if(["choice","map","spot"].includes(p.type)){ans=null;body=`<div class="opts" style="grid-template-columns:1fr">${I.ord.map((k,j)=>`<button class="opt" data-k="${k}"><span class="bx">${"ABCD"[j]}</span><span>${esc(p.opts[k][0])}</span></button>`).join("")}</div>`}
  if(p.type==="order"){ans=[];body=`<div class="seq" id="seq"></div><div class="opts">${I.ord.map(k=>`<button class="opt" data-k="${k}"><span class="bx"></span><span>${esc(p.cards[k][0])}</span></button>`).join("")}</div>`}
  if(p.type==="lock"){ans={ko:null};body=`<div class="who2">국가지점번호</div><div class="ko">${I.kos.map(k=>`<button data-ko="${esc(k)}">${esc(k)}</button>`).join("")}</div><input class="num" id="lk" inputmode="numeric" maxlength="8" placeholder="숫자 8자리" autocomplete="off" aria-label="숫자 8자리">`}
@@ -674,7 +681,7 @@ function puzzle(no){
   <div class="actions"><button class="btn" id="sub">${p.type==="lock"?"119에 알려 주기":"결정!"}</button><button class="ghost" id="hb" disabled>힌트</button><span id="hs" style="color:var(--mute);font-size:13px"></span></div>
   <div class="msg" id="msg" role="status"></div><div id="hint"></div><div id="why"></div>`;
  const os=[...pn.querySelectorAll(".opt")];
- if(p.type==="multi")os.forEach(o=>o.onclick=()=>{SFX.tap();const k=+o.dataset.k;ans.has(k)?ans.delete(k):ans.add(k);o.classList.toggle("sel")});
+ if(p.type==="multi")os.forEach(o=>o.onclick=()=>{SFX.tap();const k=+o.dataset.k;ans.has(k)?ans.delete(k):ans.add(k);o.classList.toggle("sel");$("#cntSel").textContent=ans.size});
  else if(p.type==="order"){os.forEach(o=>o.onclick=()=>{SFX.tap();const k=+o.dataset.k,j=ans.indexOf(k);j>=0?ans.splice(j,1):ans.push(k);drawSeq(no)});drawSeq(no)}
  else os.forEach(o=>o.onclick=()=>{SFX.tap();ans=+o.dataset.k;os.forEach(x=>x.classList.toggle("sel",x===o))});
  pn.querySelectorAll("[data-ko]").forEach(b=>b.onclick=()=>{SFX.tap();ans.ko=b.dataset.ko;pn.querySelectorAll("[data-ko]").forEach(x=>x.classList.toggle("sel",x===b))});
@@ -748,7 +755,7 @@ function submit(no){
   $("#sub").textContent="다음으로 →";$("#hb").disabled=true;$("#hs").textContent="";
   document.querySelectorAll("#panel .opt,#panel [data-ko],#lk").forEach(e=>e.disabled=true);
   sync();
-  if(p.live){$("#red").style.opacity=0;$("#bg").classList.remove("quake");if(p.live==="smoke")FX={...FX,smoke:.7};ambSet(.4)}
+  if(p.live){$("#red").style.opacity=0;$("#bg").classList.remove("quake");if(p.live==="smoke")FX={...FX,smoke:.7};curAmb=.08;ambSet(curAmb)}
   save();
  }else{
   S.wrong[no]=(S.wrong[no]||0)+1;S.hp=Math.max(10,S.hp-10);save();hud();SFX.bad();
