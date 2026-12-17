@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나의 1년 재난 방탈출 · 실시간 레이스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1a24;--panel:#162634;--line:#29404f;--ink:#f3f6f8;--mute:#a3b6c4;--warn:#ffcc1f;--good:#3ddc97;--bad:#ff6b5b;--c0:#f59bb6;--c1:#ff9a4a;--c2:#8fd3ff;--c3:#ff6b5b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+h1,h2,.d{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px}
+button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.btn{background:var(--warn);color:#1b1408;font-weight:800}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#lobby{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(rgba(10,14,18,.6),rgba(10,14,18,.92)),url(assets/bg_spring.jpg) center/cover;text-align:center;padding:20px}
+#lobby[hidden]{display:none}
+#lobby h1{font-size:clamp(48px,7vw,96px);color:var(--warn)}
+#lobby p{color:#d6e0e7;font-size:20px}
+#lobby .btn{font-size:28px;padding:14px 34px;margin:10px}
+</style>
+<section id="lobby">
+ <div>
+  <h1>나의 1년 재난 방탈출</h1>
+  <p>실시간 레이스 순위판 · 방을 만들면 학생들이 방 코드로 들어와요.</p>
+  <button class="btn" id="mk">새 방 만들기</button>
+  <div id="resume"></div>
+  <p id="lmsg" style="min-height:26px;color:var(--bad)"></p>
+ </div>
+</section>
+
+<style>
+#live{height:100vh;display:grid;grid-template-rows:auto 1fr}
+#live[hidden]{display:none}
+header{display:flex;align-items:center;gap:18px;padding:10px 22px;border-bottom:4px solid var(--warn);background:#0b141c}
+header h1{font-size:clamp(26px,2.6vw,40px);color:var(--warn)}
+.room{display:flex;align-items:center;gap:12px;margin-left:auto}
+.room .lab{color:var(--mute);font-size:15px;text-align:right;line-height:1.3}
+.room .code{font-family:"Do Hyeon";font-size:clamp(44px,4.4vw,72px);letter-spacing:6px;background:#fff;color:#111;border-radius:14px;padding:0 16px;line-height:1.15}
+#qr{background:#fff;padding:6px;border-radius:10px;width:96px;height:96px}
+#qr img,#qr canvas{width:100%!important;height:100%!important}
+.tools{display:flex;gap:8px;align-items:center}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--bad);display:inline-block}
+.dot.on{background:var(--good);box-shadow:0 0 0 5px rgba(61,220,151,.25)}
+main{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:18px;padding:14px 22px;min-height:0}
+</style>
+<section id="live" hidden>
+ <header>
+  <h1>나의 1년 재난 방탈출 · 실시간 레이스</h1>
+  <div class="room"><div class="lab">방 코드<br><span id="stat"><span class="dot" id="dot"></span> 연결 중</span></div><div class="code" id="code">----</div><div id="qr" title="게임 주소 QR"></div></div>
+  <div class="tools"><button class="btn" id="award">시상하기</button><button class="ghost" id="newroom">새 방</button></div>
+ </header>
+ <main>
+  <section class="race" aria-label="레이스 트랙">
+   <div class="zones" id="zones"></div>
+   <div class="lanes" id="lanes"></div>
+  </section>
+  <aside class="side">
+   <div class="card"><h2>탈출 순위</h2><ol class="rank" id="rank"></ol></div>
+   <div class="card"><h2>지금 어디쯤?</h2><div class="where" id="where"></div></div>
+   <div class="card"><h2>우리 반이 많이 틀린 문제</h2><ol class="top" id="top"></ol></div>
+  </aside>
+ </main>
+</section>
+
+<style>
+.race{display:grid;grid-template-rows:auto 1fr;min-height:0}
+.zones,.lane{display:grid;grid-template-columns:54px minmax(0,1fr) 96px;align-items:center;gap:8px}
+.zones .bar{display:flex;height:30px;border-radius:8px;overflow:hidden;font-family:"Do Hyeon";font-size:20px;color:#1b1408}
+.zones .bar div{display:grid;place-items:center}
+.lanes{display:grid;grid-template-rows:repeat(29,minmax(0,1fr));gap:2px;min-height:0;padding-top:4px;overflow:hidden}
+.lane .n{font-family:"Do Hyeon";font-size:clamp(14px,2vh,22px);text-align:right;color:var(--mute)}
+.lane.on .n{color:var(--ink)}
+.track{position:relative;height:100%;min-height:0;border-radius:999px;background:linear-gradient(90deg,rgba(245,155,182,.16) 0 30.4%,rgba(255,154,74,.16) 30.4% 56.5%,rgba(143,211,255,.16) 56.5% 78.3%,rgba(255,107,91,.16) 78.3%)}
+.track::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(255,255,255,.12)}
+.fill{position:absolute;left:0;top:25%;bottom:25%;border-radius:999px;background:rgba(255,255,255,.18);transition:width .9s ease}
+.run{position:absolute;top:50%;transform:translate(-50%,-50%);width:clamp(16px,2.4vh,30px);height:clamp(16px,2.4vh,30px);border-radius:50%;display:grid;place-items:center;font-family:"Do Hyeon";font-size:clamp(13px,1.6vh,19px);color:#1b1408;background:#d9e2ea;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:left .9s ease,background .4s;z-index:1}
+.lane.done .run{background:var(--warn);box-shadow:0 0 0 4px rgba(255,204,31,.35)}
+.lane:not(.on) .run{opacity:.35}
+.lane .st{font-family:"Do Hyeon";font-size:clamp(14px,1.9vh,20px);font-variant-numeric:tabular-nums;color:var(--mute)}
+.lane.done .st{color:var(--warn)}
+.lane.pop .run{animation:pop .7s}
+@keyframes pop{40%{transform:translate(-50%,-50%) scale(1.5)}}
+.side{display:flex;flex-direction:column;gap:14px;min-height:0}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 16px;min-height:0}
+.card h2{font-size:26px;margin-bottom:8px}
+.card:first-child{flex:1;overflow:auto}
+.rank{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.rank li{display:grid;grid-template-columns:44px 64px minmax(0,1fr) auto;align-items:center;gap:8px;background:#0f2230;border-radius:12px;padding:6px 10px}
+.rank .p{font-family:"Do Hyeon";font-size:30px;text-align:center;color:var(--mute)}
+.rank li:nth-child(1) .p{color:#ffd84d}.rank li:nth-child(2) .p{color:#d9e2ea}.rank li:nth-child(3) .p{color:#e0a46b}
+.rank .who{font-family:"Do Hyeon";font-size:28px}
+.rank .m{color:var(--mute);font-size:14px}
+.rank .t{font-family:"Do Hyeon";font-size:32px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;background:var(--warn);color:#1b1408;font-weight:800;border-radius:6px;padding:0 6px;font-size:12px;margin-left:4px}
+.where{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}
+.where div{border-radius:10px;padding:6px 2px;color:#1b1408;font-weight:800;font-size:14px}
+.where b{display:block;font-family:"Do Hyeon";font-size:32px;font-weight:400}
+.top{margin:0;padding-left:22px}
+.top li{margin:4px 0;font-size:17px}
+.top .hb{height:10px;border-radius:5px;background:var(--bad);margin-top:3px}
+.empty{color:var(--mute);font-size:15px}
+#toasts{position:fixed;right:22px;bottom:22px;align-items:flex-end;display:flex;flex-direction:column;gap:10px;z-index:30;pointer-events:none}
+.toast{background:var(--warn);color:#1b1408;border-radius:18px;padding:10px 26px;font-family:"Do Hyeon";font-size:clamp(26px,2.4vw,40px);box-shadow:0 18px 50px rgba(0,0,0,.5);animation:tin 3.2s forwards;text-align:center}
+.toast.s{background:#fff;font-size:clamp(18px,1.6vw,26px);padding:8px 20px}
+@keyframes tin{0%{opacity:0;transform:translateY(-20px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
+.modal{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#2b4a62,#0b151d);display:grid;place-items:center;z-index:40;text-align:center}
+.modal[hidden]{display:none}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin:30px 0}
+.pod div{width:min(26vw,260px);border-radius:18px 18px 0 0;display:flex;flex-direction:column;align-items:center;padding:20px 8px;color:#1b1408;opacity:0;transform:translateY(40px);transition:.7s}
+.pod div.on{opacity:1;transform:none}
+.pod b{font-family:"Do Hyeon";font-weight:400;font-size:clamp(52px,7vw,104px);line-height:1}
+.pod span{font-family:"Do Hyeon";font-size:clamp(24px,3vw,40px)}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}body{overflow:auto}#live{height:auto}.lanes{grid-auto-rows:26px}}
+</style>
+<div id="toasts" aria-live="polite"></div>
+<div class="modal" id="aw" hidden><div style="width:100%">
+ <h1 style="font-size:clamp(44px,6vw,84px);color:var(--warn)">명예의 전당</h1>
+ <div class="pod" id="pod"></div>
+ <button class="btn" id="awc">닫기</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const DB="https://year-escape-default-rtdb.asia-southeast1.firebasedatabase.app/";
+const SALT="tjmr66-safety", PEN=20, TOTAL=23, KEY="year-escape-board";
+const NUMS=Array.from({length:30},(_,i)=>i+1).filter(n=>n!==8);
+const CH=[["봄",7,"var(--c0)"],["여름",6,"var(--c1)"],["겨울",5,"var(--c2)"],["학교",5,"var(--c3)"]];
+const TITLES=["생존 가방 챙기기","연기를 발견했다!","국가지점번호 알리기","어느 길로 대피할까?","연기가 몰려와요!","길이 막혔어요!","집에 돌아와서","에어컨 리모컨","마트는 언제 갈까?","물이 차오른다!","어느 문으로 나갈까?","차만 빼고 올게","친구가 어지러워요!","어떤 특보일까?","정전된 밤 버티기","빙판길 나가기 전","할머니 댁 가는 길","도와주세요!","교실이 흔들려요!","가스 밸브 잠그기","복도 탈출","연기 속을 지날 때","운동장에서 기다리는 중"];
+const CHARS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function fnv(str){let h=0x811c9dc5;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h}
+const chk=b=>fnv(SALT+"|"+b).toString(36).toUpperCase().padStart(7,"0").slice(-4);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+let room=null, P={}, es=null, first=true;
+
+// ----- 방 만들기 -----
+async function makeRoom(){
+ $("#lmsg").textContent="";
+ for(let k=0;k<6;k++){
+  const c=Array.from({length:4},()=>CHARS[Math.floor(Math.random()*CHARS.length)]).join("");
+  try{
+   const r=await fetch(DB+"rooms/"+c+"/meta.json",{method:"PUT",body:JSON.stringify({created:{".sv":"timestamp"}})});
+   if(r.ok)return open(c);
+  }catch(e){$("#lmsg").textContent="인터넷 연결을 확인해 주세요.";return}
+ }
+ $("#lmsg").textContent="방을 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.";
+}
+$("#mk").onclick=makeRoom;
+const last=store.get(KEY);
+if(last&&/^[A-HJ-NP-Z2-9]{4}$/.test(last))$("#resume").innerHTML=`<button class="ghost" id="rs" style="font-size:20px">지난 방 ${last} 이어 보기</button>`;
+const rs=$("#rs");if(rs)rs.onclick=()=>open(last);
+
+// ----- 실시간 연결 -----
+function open(c){
+ room=c;store.set(KEY,c);P={};first=true;
+ $("#lobby").hidden=true;$("#live").hidden=false;
+ $("#code").textContent=c;
+ const url=new URL("index.html?room="+c,location.href).href;
+ $("#qr").innerHTML="";try{new QRCode($("#qr"),{text:url,width:192,height:192,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
+ $("#qr").title=url;
+ if(es)es.close();
+ es=new EventSource(DB+"rooms/"+c+"/p.json");
+ es.onopen=()=>{$("#dot").classList.add("on");$("#stat").lastChild.textContent=" 실시간 연결됨"};
+ es.onerror=()=>{$("#dot").classList.remove("on");$("#stat").lastChild.textContent=" 다시 연결 중…"};
+ const apply=(ev,merge)=>{
+  let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  const before=JSON.parse(JSON.stringify(P));
+  const parts=(m.path||"/").split("/").filter(Boolean);
+  if(!parts.length){
+   if(merge)Object.assign(P,m.data||{});else P=m.data||{};
+  }else{
+   const n=parts[0];
+   if(parts.length===1){if(merge)P[n]=Object.assign({},P[n],m.data);else P[n]=m.data}
+   else{P[n]=P[n]||{};P[n][parts[1]]=m.data}
+  }
+  draw(before,!parts.length);
+ };
+ es.addEventListener("put",e=>apply(e,false));
+ es.addEventListener("patch",e=>apply(e,true));
+ draw({});
+}
+
+// ----- 검증 -----
+function verify(n,r){
+ if(!r||!r.done||typeof r.code!=="string")return null;
+ const m=r.code.match(/^(\d{1,2})\.(\d{1,5})\.(\d{1,3})\.(\d{1,3})\.([\d-]{1,120})\.([0-9A-Z]{4})$/);
+ if(!m||+m[1]!==+n)return null;
+ const body=[m[1],m[2],m[3],m[4],m[5]].join(".");
+ if(chk(body)!==m[6])return null;
+ return {n:+n,raw:+m[2],w:+m[3],h:+m[4],ids:m[5]==="0"?[]:m[5].split("-").map(Number),total:+m[2]+(+m[3])*PEN};
+}
+function chOf(s){let a=0;for(let i=0;i<4;i++){a+=CH[i][1];if(s<a)return i}return 4}
+
+// ----- 그리기 -----
+function draw(before,snapshot){
+ // 계절 띠
+ $("#zones").innerHTML=`<span></span><div class="bar">${CH.map(([nm,k,c])=>`<div style="flex:${k};background:${c}">${nm}</div>`).join("")}</div><span class="d" style="text-align:center;color:var(--warn);font-size:20px">🏁 탈출</span>`;
+ const fin=[];
+ $("#lanes").innerHTML=NUMS.map(n=>{
+  const r=P[n],v=verify(n,r),s=r?Math.min(TOTAL,r.s|0):0;
+  if(v)fin.push(v);
+  const pct=v?100:s/TOTAL*100;
+  return `<div class="lane ${r?"on":""} ${v?"done":""}" data-n="${n}"><span class="n">${n}</span><div class="track"><div class="fill" style="width:${pct}%"></div><div class="run" style="left:${Math.max(2,Math.min(98,pct))}%">${n}</div></div><span class="st">${v?fmt(v.total):r?`${s}/${TOTAL}`:"대기"}</span></div>`;
+ }).join("");
+ // 순위
+ fin.sort((a,b)=>a.total-b.total||a.h-b.h||a.n-b.n);
+ $("#rank").innerHTML=fin.length?fin.map((v,i)=>`<li><span class="p">${i+1}</span><span class="who">${v.n}번</span><span class="m">오답 ${v.w} · 힌트 ${v.h}${v.h===0?'<span class="badge">노힌트</span>':""}</span><span class="t">${fmt(v.total)}</span></li>`).join(""):`<li class="empty" style="display:block;background:none">아직 탈출한 학생이 없어요.</li>`;
+ // 어디쯤
+ const cnt=[0,0,0,0,0];let joined=0;
+ NUMS.forEach(n=>{const r=P[n];if(!r)return;joined++;cnt[verify(n,r)?4:chOf(r.s|0)]++});
+ $("#where").innerHTML=[...CH.map(([nm,,c],i)=>`<div style="background:${c}">${nm}<b>${cnt[i]}</b></div>`),`<div style="background:var(--warn)">탈출<b>${cnt[4]}</b></div>`].join("");
+ // 많이 틀린 문제
+ const wc={};fin.forEach(v=>v.ids.forEach(i=>wc[i]=(wc[i]||0)+1));
+ const top=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,3),mx=top[0]?.[1]||1;
+ $("#top").innerHTML=top.length?top.map(([i,c])=>`<li><b>${esc(TITLES[i-1]||"문제 "+i)}</b> · ${c}번<div class="hb" style="width:${c/mx*100}%"></div></li>`).join(""):`<li class="empty" style="list-style:none;margin-left:-22px">탈출한 학생의 기록이 모이면 보여요.</li>`;
+ // 알림
+ if(!first&&!snapshot){
+  NUMS.forEach(n=>{
+   const a=before[n],b=P[n];if(!b)return;
+   const va=verify(n,a),vb=verify(n,b);
+   if(vb&&!va){toast(`🏆 ${n}번 1년 탈출 성공! ${fmt(vb.total)}${vb.h===0?" · 노힌트":""}`);pop(n)}
+   else if(!a)toast(`${n}번 입장!`,1);
+   else{const ca=chOf(a.s|0),cb=chOf(b.s|0);if(cb>ca&&cb<4){toast(`${n}번 ${CH[ca][0]} 통과!`,1);pop(n)}else if((b.s|0)>(a.s|0))pop(n)}
+  });
+ }
+ first=false;
+}
+function pop(n){const l=document.querySelector(`.lane[data-n="${n}"]`);if(l){l.classList.add("pop");setTimeout(()=>l.classList.remove("pop"),800)}}
+function toast(t,small){const d=document.createElement("div");d.className="toast"+(small?" s":"");d.textContent=t;$("#toasts").append(d);setTimeout(()=>d.remove(),3300);while($("#toasts").children.length>3)$("#toasts").firstChild.remove()}
+
+// ----- 시상 -----
+$("#award").onclick=()=>{
+ const fin=NUMS.map(n=>verify(n,P[n])).filter(Boolean).sort((a,b)=>a.total-b.total||a.h-b.h||a.n-b.n).slice(0,3);
+ const order=[1,0,2],col=["#ffd84d","#d9e2ea","#e0a46b"],hgt=["46vh","36vh","28vh"];
+ $("#pod").innerHTML=fin.length?order.filter(i=>fin[i]).map(i=>`<div data-i="${i}" style="background:${col[i]};height:${hgt[i]}"><span>${i+1}위</span><b>${fin[i].n}번</b><span>${fmt(fin[i].total)}</span>${fin[i].h===0?'<span style="font-size:22px">노힌트</span>':""}</div>`).join(""):`<p style="font-size:28px;color:var(--mute)">아직 탈출한 학생이 없어요.</p>`;
+ $("#aw").hidden=false;
+ [2,1,0].forEach((i,k)=>setTimeout(()=>document.querySelector(`#pod [data-i="${i}"]`)?.classList.add("on"),600+k*1400));
+};
+$("#awc").onclick=()=>$("#aw").hidden=true;
+$("#newroom").onclick=()=>{if(es)es.close();$("#live").hidden=true;$("#lobby").hidden=false;makeRoom()};
+}
+</script>
+</body>
+</html>

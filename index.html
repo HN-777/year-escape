@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나의 1년 재난 방탈출</title>
+<meta name="claude:search" content="초등 6학년 안전 교육용 1인칭 재난 방탈출 웹게임. 봄 뒷산 산불·황사, 여름 지하주차장 침수·폭염, 겨울 폭설·정전·빙판길, 학교 지진·화재를 일기장과 재난문자로 이어 가며, 화면 속 물건을 눌러 단서를 찾고 퍼즐을 푼다. 플랫 웹툰풍 배경, 체력 게이지, 생존 가방이 있고 끝나면 결과 코드를 받는다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14110f;--panel:rgba(22,30,38,.93);--line:#3b4a56;--ink:#f6f3ee;--mute:#b9c3cb;--warn:#ffcc1f;--good:#3ddc97;--bad:#ff6b5b;--paper:#fbf6e9;--cc:#f59bb6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.btn{background:var(--warn);color:#1b1408;font-weight:800;padding:10px 20px;font-size:18px}
+.btn:disabled{opacity:.4;cursor:default}
+.ghost{background:transparent;border:2px solid var(--line);padding:8px 14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hud{height:56px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#0e1419;border-bottom:3px solid var(--cc)}
+#hud[hidden]{display:none}
+#who{font-family:"Do Hyeon";font-size:22px}
+#chap{background:var(--cc);color:#1b1408;font-weight:800;border-radius:8px;padding:2px 10px;font-size:14px;white-space:nowrap}
+#hp{flex:0 1 160px;height:16px;border-radius:9px;background:#2a3540;overflow:hidden;position:relative}
+#hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ff6b5b,#3ddc97);transition:width .4s}
+#hpL{font-size:13px;color:var(--mute);white-space:nowrap}
+#clk{font-family:"Do Hyeon";font-size:28px;margin-left:auto;font-variant-numeric:tabular-nums}
+.hbtn{background:#1f2a33;border:2px solid var(--line);min-width:44px;padding:0 10px;font-size:15px}
+#pen{position:fixed;top:60px;right:20px;font-family:"Do Hyeon";font-size:40px;color:var(--bad);opacity:0;pointer-events:none;z-index:30}
+#pen.show{animation:pen 1.2s ease-out}
+@keyframes pen{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+@media(max-width:560px){#chap,#hpL{display:none}}
+</style>
+<div id="hud" hidden>
+ <span id="who"></span><span id="chap"></span>
+ <div id="hp" aria-label="체력"><i style="width:100%"></i></div><span id="hpL">체력 100</span>
+ <span id="clk">0:00</span>
+ <button class="hbtn" id="bagB" aria-label="생존 가방">🎒 가방</button>
+ <button class="hbtn" id="muteB" aria-label="소리 켜기/끄기">🔊</button>
+</div>
+<div id="pen">+20초</div>
+
+<style>
+#wrap{position:relative;width:min(100vw,calc((100dvh - 56px)*16/9));margin:0 auto}
+#stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:#2b2418;user-select:none}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:0% 75%;transition:transform 2.4s ease-in-out,filter 1s}
+#bg.quake{animation:quake .22s infinite}
+@keyframes quake{25%{translate:-7px 3px}50%{translate:6px -3px}75%{translate:-4px -2px}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#water{position:absolute;left:0;right:0;bottom:0;height:0;pointer-events:none;background:linear-gradient(rgba(150,115,60,.55),rgba(95,70,35,.88));border-top:2px solid rgba(230,210,160,.35);transition:height 1.2s linear}
+#water::before{content:"";position:absolute;left:0;right:0;top:-6px;height:8px;background:radial-gradient(ellipse 22px 4px at 50% 100%,rgba(240,225,180,.35),transparent 70%) 0 0/44px 8px repeat-x;animation:wave 2.4s linear infinite}
+@keyframes wave{to{background-position:44px 0}}
+#dark{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;background:rgba(4,7,18,.86)}
+#dark.torch{background:radial-gradient(circle at var(--tx,50%) var(--ty,55%),rgba(255,236,180,.12) 0,rgba(0,0,0,0) 17%,rgba(4,7,18,.84) 33%)}
+#stage.diary #fx,#stage.diary #fog,#stage.diary #red{display:none}
+#fog{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 60% 70%,rgba(90,80,70,.25) 10%,rgba(70,60,52,.95) 85%);opacity:0;transition:opacity 1.2s}
+#red{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(255,40,20,.6);opacity:0;transition:opacity .6s}
+#paper{position:absolute;inset:0;background:repeating-linear-gradient(var(--paper) 0 34px,#d9e4ef 34px 36px);display:none}
+#paper::before{content:"";position:absolute;left:9%;top:0;bottom:0;width:3px;background:#f2a0a0}
+#dimg{position:absolute;right:4%;top:9%;width:38%;transform:rotate(2deg);background:#fff;padding:1.2% 1.2% 3%;box-shadow:0 8px 22px rgba(60,40,20,.3);display:none}
+#dimg img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+#dimg::before{content:"";position:absolute;left:38%;top:-14px;width:24%;height:28px;background:rgba(255,230,140,.75);transform:rotate(-4deg)}
+#stage.diary #paper{display:block}
+#stage.diary.hasimg #dimg{display:block}
+#stage.diary #bg,#stage.diary #hot,#stage.diary #water,#stage.diary #dark{display:none}
+.hs{position:absolute;background:transparent;border:3px dashed transparent;border-radius:14px;min-height:0;padding:0}
+.hs:focus-visible{border-color:var(--warn)}
+#stage.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translate(-6px,2px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,3px)}}
+#tip{position:absolute;max-width:40%;background:#fff;color:#1a1a1a;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:6}
+#tip[hidden]{display:none}
+#tip b{display:block;font-family:"Do Hyeon";font-size:18px;font-weight:400}
+</style>
+<div id="wrap">
+ <div id="stage">
+  <img id="bg" src="assets/bg_spring.jpg" alt="">
+  <div id="paper"></div>
+  <figure id="dimg" style="margin:0"><img id="dimgI" src="" alt="일기장에 붙인 주인공 그림"></figure>
+  <canvas id="fx"></canvas>
+  <div id="water"></div><div id="dark"></div>
+  <div id="fog"></div><div id="red"></div>
+  <div id="hot"></div>
+  <div id="tip" hidden></div>
+ </div>
+ <div id="panel"></div>
+</div>
+
+<style>
+#panel{position:absolute;left:1.5%;top:3%;max-height:94%;width:46%;overflow-y:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 18px;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#panel:empty{display:none}
+#stage.diary~#panel{left:11%;width:45%;background:transparent;border:0;box-shadow:none;color:#2b2520}
+#stage.diary:not(.hasimg)~#panel{width:auto;right:4%}
+@media (max-aspect-ratio:5/4){#panel{position:static;width:auto;margin:10px 12px 30px}#stage.diary~#panel{width:auto;background:var(--paper);color:#2b2520;border-radius:18px}#dimg{left:50%;right:auto;top:8%;width:56%;transform:translateX(-50%) rotate(2deg)}}
+.ptag{display:inline-block;background:var(--cc);color:#1b1408;font-weight:800;border-radius:8px;padding:1px 10px;font-size:13px}
+.ptitle{font-size:28px;margin:8px 0 6px}
+.story{margin:0 0 10px}
+.story b{color:var(--warn)}
+#stage.diary~#panel .story b{color:#c0392b}
+.who2{font-family:"Do Hyeon";font-size:20px;color:var(--warn);margin:0 0 4px}
+#stage.diary~#panel .who2{color:#a0522d}
+.line{background:#0e1820;border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.rule{background:#0c1720;border-left:5px solid var(--cc);border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:15px}
+#stage.diary~#panel .rule{background:#fff;color:#2b2520}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.opt{background:#13222e;border:2px solid var(--line);padding:9px 11px;text-align:left;line-height:1.35;display:flex;gap:9px;align-items:flex-start;font-size:15px}
+#stage.diary~#panel .opt{background:#fff;border-color:#cbbfa8;color:#2b2520}
+.opt .bx{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--mute);display:grid;place-items:center;font-weight:800;font-size:14px}
+.opt.sel{border-color:var(--warn);background:#2a3a24}
+#stage.diary~#panel .opt.sel{background:#fff3c4;border-color:#e0a800}
+.opt.sel .bx{background:var(--warn);border-color:var(--warn);color:#1b1408}
+.seq{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;padding:10px;border:2px dashed var(--line);border-radius:12px;min-height:50px;font-size:14px}
+.seq .s{display:flex;gap:8px;align-items:center;background:#1d3647;border-radius:10px;padding:6px 10px}
+.seq .s b{font-family:"Do Hyeon";font-size:20px;color:var(--warn)}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.msg{min-height:24px;margin-top:8px;font-weight:700}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--good)}
+#stage.diary~#panel .msg.good{color:#13824f}#stage.diary~#panel .msg.bad{color:#c0392b}
+.hintbox{margin-top:10px;padding:10px 12px;border-radius:12px;background:#3a3410;border:2px solid #8a7a14;color:#ffe792}
+.why{margin-top:10px;padding:12px;border-radius:12px;background:#12321f;border:2px solid #1f7a4c;color:#e9fff2}
+.date{font-family:"Do Hyeon";font-size:22px;color:#7a6a55}
+.dtext{font-family:"Do Hyeon";font-size:clamp(20px,2.4vw,28px);line-height:1.45;color:#2b2520;margin:6px 0 12px}
+.big{font-family:"Do Hyeon";font-size:clamp(48px,7vw,84px);line-height:1;color:var(--cc);-webkit-text-stroke:1px #5a4630}
+.ko{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.ko button{background:#13222e;border:2px solid var(--line);font-family:"Do Hyeon";font-size:22px;min-width:64px}
+.ko button.sel{background:var(--warn);color:#1b1408;border-color:var(--warn)}
+.num{font-family:"Do Hyeon";font-size:32px;width:100%;max-width:280px;text-align:center;border-radius:12px;border:3px solid var(--warn);background:#0c1720;color:var(--ink);padding:4px 8px;letter-spacing:4px}
+.unit{font-family:"Do Hyeon";font-size:30px;margin-left:6px}
+.call{background:#0d2a1c;border:2px solid #2e8a5a;border-radius:14px;padding:8px 12px;margin:0 0 10px}
+.call .h{font-weight:800;color:#7ef0b0;font-size:14px}
+.grid{display:grid;gap:3px;max-width:430px;margin:4px 0 6px}
+.cell{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;position:relative;min-height:0;padding:0;font-size:clamp(14px,2vw,22px);line-height:1;color:#1b1b1b}
+.cell small{position:absolute;bottom:2px;left:0;right:0;font-size:10px;font-weight:800;line-height:1.1}
+.cell.path{outline:4px solid var(--warn);outline-offset:-4px;box-shadow:inset 0 0 0 60px rgba(255,204,31,.35)}
+.cell.path::after{content:attr(data-n);position:absolute;top:2px;right:4px;font-size:11px;font-weight:800;color:#000}
+.gnote{font-size:13px;color:var(--mute);margin:0 0 6px}
+#stage.diary~#panel .gnote{color:#6b5d4b}
+</style>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:40;padding:16px}
+.modal .card{background:#172430;border:2px solid var(--line);border-radius:18px;padding:18px;max-width:440px;width:100%;max-height:92dvh;overflow:auto}
+.phone{background:#111;border-radius:34px;padding:14px;max-width:360px;width:100%;box-shadow:0 0 0 3px #333,0 20px 60px rgba(0,0,0,.6);animation:ring .5s 3}
+@keyframes ring{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.phone .scr{background:#f2f4f7;color:#1a1a1a;border-radius:22px;padding:16px;min-height:300px}
+.phone .alert{background:#fff;border-radius:14px;padding:12px;border-left:6px solid #e53935;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.phone .alert .t{font-weight:800;color:#e53935}
+.signz svg{width:100%;height:auto;border-radius:14px;background:#cfe3c4}
+.bagl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.bagl div{background:#0e1820;border-radius:10px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.bagl button{min-height:36px;padding:2px 10px;background:var(--warn);color:#1b1408;font-weight:800;font-size:14px}
+</style>
+
+<style>
+.hero{position:fixed;inset:0;overflow:auto;background:linear-gradient(rgba(10,12,14,.55),rgba(10,12,14,.9)),url(assets/bg_spring.jpg) center/cover;display:grid;place-items:center;padding:20px 14px;z-index:20}
+.hero .in{max-width:760px;width:100%;text-align:center}
+.hero h1{font-size:clamp(42px,8vw,72px);color:var(--warn)}
+.seasons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+.seasons div{border-radius:14px;padding:10px 4px;color:#1b1408;font-weight:800;font-size:13px}
+.seasons b{display:block;font-family:"Do Hyeon";font-size:22px;font-weight:400}
+.rules{text-align:left;font-size:15px;background:rgba(20,28,36,.9);border-radius:14px;padding:12px 18px;margin:12px 0}
+.rules li{margin:3px 0}
+.nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
+.nums button{background:#1b2630;border:2px solid var(--line);font-family:"Do Hyeon";font-size:22px}
+.nums button.sel{background:var(--warn);color:#1b1408;border-color:var(--warn)}
+.res{max-width:720px;margin:20px auto;padding:0 14px 40px}
+.res .card{background:#172430;border:2px solid var(--line);border-radius:18px;padding:20px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat div{background:#0c1720;border-radius:12px;padding:10px;text-align:center;font-size:14px}
+.stat b{display:block;font-family:"Do Hyeon";font-size:32px;font-weight:400}
+.code{font-family:"Do Hyeon";font-size:clamp(24px,6vw,38px);letter-spacing:2px;background:#0c1720;border:3px dashed var(--warn);border-radius:14px;padding:12px;text-align:center;word-break:break-all;margin:10px 0}
+footer{text-align:center;color:#5d6b75;font-size:13px;padding:14px}
+</style>
+<div id="screen"></div>
+<footer><span id="tch">재난 대비 훈련 · 6학년 체육 안전 활동</span></footer>
+
+<script>
+{
+// ===== 설정 =====
+const FORM_URL = "";            // (사용 안 함) 구글 설문 미리 채운 링크
+const DB = "https://year-escape-default-rtdb.asia-southeast1.firebasedatabase.app/";
+const ROOM_RE = /^[A-HJ-NP-Z2-9]{4}$/;
+const PEN = 20, SALT = "tjmr66-safety", KEY = "year-escape-v2";
+const HINT_SEC = {lock:90,num:90,choice:90,multi:150,order:150,map:180,spot:180,grid:180};
+const HINT_LABEL = {lock:"자물쇠",num:"자물쇠",choice:"선택",multi:"카드",order:"순서",map:"지도",spot:"지도",grid:"지도"};
+const NUMS = Array.from({length:30},(_,i)=>i+1).filter(n=>n!==8);
+
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R = (a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick = a=>a[Math.floor(Math.random()*a.length)];
+const shuf = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt = s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function fnv(str){let h=0x811c9dc5;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h}
+const chk = body=>fnv(SALT+"|"+body).toString(36).toUpperCase().padStart(7,"0").slice(-4);
+
+// ===== 소리 (코드 합성) =====
+let AC=null, amb=null, muted=false;
+try{muted=localStorage.getItem(KEY+"-mute")==="1"}catch(e){}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,d,type="sine",v=.15,at=0,f2){const a=ac();if(!a||muted)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={
+ tap:()=>tone(520,.07,"triangle",.08),
+ ok:()=>{tone(660,.15,"triangle",.14);tone(880,.15,"triangle",.14,.12);tone(1320,.3,"triangle",.12,.24)},
+ bad:()=>tone(180,.35,"sawtooth",.12,0,90),
+ sms:()=>{for(let i=0;i<6;i++)tone(i%2?1280:960,.18,"square",.07,i*.2)},
+ ring:()=>{for(let i=0;i<4;i++)tone(i%2?480:440,.35,"sine",.1,i*.4)},
+ whoosh:()=>tone(300,.6,"sawtooth",.04,0,60),
+ rumble:()=>{for(let i=0;i<6;i++)tone(55+R(0,20),.5,"sawtooth",.09,i*.25,40)},
+ bell:()=>{for(let i=0;i<10;i++)tone(1500,.08,"square",.06,i*.1)},
+ off:()=>tone(400,.5,"square",.08,0,60),
+ whistle:()=>{for(let i=0;i<3;i++)tone(2600,.25,"sine",.1,i*.35,2800)}
+};
+function ambSet(v){const a=ac();if(!a)return;if(!amb){const len=a.sampleRate*2,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(Math.random()<.002?6:1);const s=a.createBufferSource();s.buffer=b;s.loop=true;const f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=900;f.Q.value=.7;const g=a.createGain();g.gain.value=0;s.connect(f).connect(g).connect(a.destination);s.start();amb=g}amb.gain.setTargetAtTime(muted?0:v*.09,a.currentTime,.5)}
+
+// ===== 챕터 =====
+const CH=[
+ {name:"봄",place:"뒷산 쉼터",c:"#f59bb6",bg:"assets/bg_spring.jpg",alt:"벚꽃이 핀 뒷산 쉼터. 오른쪽 산 너머로 연기가 오르고, 쉼터 옆 장대의 바람자루가 날리며, 오른쪽에 이정표와 배낭이 있다."},
+ {name:"여름",place:"지하주차장",c:"#ff9a4a",bg:"assets/bg_summer.jpg",alt:"흙탕물이 차오르는 지하 2층 주차장. 왼쪽 차량 경사로와 그 옆 계단으로 물이 쏟아지고, 가운데 배수구가 역류하며, 오른쪽에 엘리베이터와 한 단 높은 계단 문이 있다."},
+ {name:"겨울",place:"눈에 갇힌 집",c:"#8fd3ff",bg:"assets/bg_winter.jpg",alt:"정전으로 어두운 거실. 창밖에 눈이 높이 쌓였고, 부엌 가스레인지와 수도꼭지, 소파 위 담요, 탁자 위 라디오, 눈으로 막힌 현관문과 벽의 차단기가 보인다."},
+ {name:"학교",place:"과학실",c:"#ff6b5b",bg:"assets/bg_school.jpg",alt:"지진 직후의 과학실. 실험 도구장 문이 열리고 지구본과 책이 떨어졌으며, 벽에 금이 갔다. 뒤쪽 벽에 노란 가스관 밸브와 분전반, 오른쪽에 비상구 표시가 있는 문과 대피 안내도, 소화기가 있다."}
+];
+
+// ===== 조사 지점 (챕터별) =====
+const HOT=[
+ [ {id:"ground",l:48,t:80,w:50,h:20,name:"흙길",tip:"벚꽃잎이 흩어진 흙길. 쉼터까지 올라온 길이다."},
+   {id:"peak",l:48,t:18,w:13,h:14,name:"먼 산",tip:"멀리 보이는 산봉우리. 정상 전망대는 저 위쪽일까?"},
+   {id:"hut",l:50,t:34,w:26,h:30,name:"쉼터",tip:"나무 쉼터. 기둥에 안내문이 붙어 있다. \"산불 조심! 라이터·버너 같은 화기는 가져오지 마세요.\""},
+   {id:"tree",l:86,t:27,w:14,h:17,name:"벚나무",tip:"꽃잎이 바람에 날려 한쪽으로 우르르 흩날린다."},
+   {id:"rock",l:81,t:60,w:6,h:10,name:"바위",tip:"바위와 흙이 드러난 땅. 이 근처엔 낙엽이 거의 없다."},
+   {id:"smoke",l:63,t:0,w:37,h:24,name:"연기",tip:"산 너머에서 회색빛 연기가 뭉게뭉게 솟는다. 아래쪽이 주황빛으로 번쩍인다. 산불이다!"},
+   {id:"sock",l:79,t:16,w:17,h:13,name:"바람자루",tip:"쉼터 옆 장대에 달린 바람자루. 바람을 받아 꼬리가 한쪽으로 쭉 펴져 펄럭인다."},
+   {id:"sign",l:86,t:45,w:11,h:28,name:"이정표",tip:null},
+   {id:"bag",l:76,t:64,w:9,h:12,name:"배낭",tip:null} ],
+ [ {id:"floor",l:0,t:66,w:48,h:34,name:"바닥",tip:"흙탕물이 발목까지 찼다. 계속 차오르고 있다."},
+   {id:"ramp",l:1,t:22,w:22,h:44,name:"차량 경사로",tip:"빗물이 폭포처럼 경사로를 타고 쏟아져 내려온다. 물살이 엄청 세다."},
+   {id:"stairA",l:25,t:34,w:9,h:30,name:"왼쪽 계단 문",tip:"초록 비상구 표시가 있는 계단 문. 그런데 계단 위에서 흙탕물이 콸콸 흘러 내려온다."},
+   {id:"pillar",l:39,t:17,w:10,h:45,name:"B2 기둥",tip:"지하 2층. 땅 위까지 두 층을 올라가야 한다."},
+   {id:"light",l:49,t:20,w:10,h:10,name:"형광등",tip:"형광등이 깜빡깜빡… 물이 전기 설비에 닿으면 위험하다."},
+   {id:"cars",l:50,t:47,w:22,h:14,name:"주차된 차",tip:"바퀴가 반쯤 잠기기 시작했다. 물이 더 차면 차 문도 잘 안 열린다고 들었다."},
+   {id:"drain",l:51,t:75,w:22,h:15,name:"배수구",tip:"배수구에서 물이 거꾸로 솟구친다! 하수구가 역류하고 있다."},
+   {id:"elev",l:75,t:38,w:9,h:25,name:"엘리베이터",tip:"버튼에 불은 들어와 있다. 하지만 물이 들어가거나 정전이 되면…?"},
+   {id:"stairB",l:88,t:32,w:11,h:33,name:"오른쪽 계단 문",tip:"한 단 높은 곳에 있는 계단 문. 문 앞은 아직 말라 있다."} ],
+ [ {id:"window",l:2,t:6,w:26,h:62,name:"창문",tip:"눈이 창문 높이 절반까지 쌓였다. 바깥은 온통 하얗다."},
+   {id:"gas",l:32,t:30,w:5,h:14,name:"가스 밸브",tip:"노란 가스관의 밸브. 정전이어도 가스는 나온다."},
+   {id:"stove",l:34,t:45,w:11,h:8,name:"가스레인지",tip:"가스레인지. 추워도 난로 대신 켜 두면 위험하다고 배웠다."},
+   {id:"faucet",l:45,t:38,w:5,h:11,name:"수도꼭지",tip:"한파에는 물을 아주 졸졸 흐르게 틀어 두면 수도관이 얼어 터지는 걸 막을 수 있다고 들었다."},
+   {id:"cal",l:57,t:18,w:10,h:22,name:"달력",tip:"12월 달력. 10일 칸에 '옆집 할머니 댁 김장 도와드리기'라고 적혀 있다."},
+   {id:"blanket",l:51,t:58,w:20,h:19,name:"담요",tip:"두꺼운 담요가 세 장. 겹쳐 덮으면 꽤 따뜻하겠다."},
+   {id:"radio",l:34,t:74,w:7,h:11,name:"라디오",tip:"건전지로 켜지는 라디오! 정전이어도 재난 방송을 들을 수 있다."},
+   {id:"door",l:75,t:16,w:14,h:56,name:"현관문",tip:"문 유리창까지 눈이 꽉 찼다. 밀어도 문이 꿈쩍 안 한다."},
+   {id:"boots",l:80,t:72,w:11,h:14,name:"털장화",tip:"바닥에 미끄럼 방지 밑창이 달린 털장화."},
+   {id:"breaker",l:92,t:18,w:7,h:17,name:"차단기",tip:"차단기는 그대로 올라가 있다. 우리 집만이 아니라 동네 전체가 정전인가 보다."},
+   {id:"boiler",l:92,t:39,w:6,h:9,name:"보일러 조절기",tip:"화면이 꺼져 있다. 정전이라 보일러도 멈췄다."} ],
+ [ {id:"table",l:0,t:66,w:40,h:34,name:"실험대",tip:"두꺼운 실험대. 다리가 튼튼해 보인다."},
+   {id:"window",l:0,t:5,w:14,h:50,name:"창문",tip:"창가는 흔들릴 때 유리가 깨져 떨어질 수 있어 위험하다."},
+   {id:"cabinet",l:15,t:21,w:19,h:39,name:"실험 도구장",tip:"문이 열리고 비커가 쓰러졌다. 또 흔들리면 쏟아질 것 같다."},
+   {id:"picture",l:36,t:12,w:8,h:15,name:"액자",tip:"액자가 삐뚤어졌다. 벽에도 금이 갔다."},
+   {id:"board",l:42,t:21,w:24,h:26,name:"화이트보드",tip:"오늘 실험은 '가스 불꽃의 색 관찰'이었다. 실험대마다 가스 꼭지가 있다."},
+   {id:"valve",l:67,t:16,w:7,h:11,name:"가스 밸브",tip:"노란 가스관의 빨간 손잡이 밸브. 지금 손잡이는 가스관과 나란한 방향이다."},
+   {id:"panelbox",l:68,t:28,w:7,h:13,name:"분전반",tip:"과학실 전기 차단기가 들어 있는 회색 상자."},
+   {id:"globe",l:54,t:65,w:11,h:20,name:"지구본",tip:"선반에서 떨어진 지구본. 바닥에 유리 조각도 흩어져 있다."},
+   {id:"exit",l:82,t:12,w:7,h:7,name:"비상구 표시",tip:"초록색 비상구 표시. 달려 나가는 사람 그림이다."},
+   {id:"door",l:79,t:20,w:12,h:42,name:"문",tip:"복도로 나가는 문. 지진으로 문틀이 비틀어지면 문이 안 열릴 수도 있다고 들었다."},
+   {id:"map",l:93,t:26,w:6,h:15,name:"대피 안내도",tip:"우리 층 대피 안내도. 비상구는 복도 왼쪽 끝, 엘리베이터는 복도 오른쪽 끝에 있다."},
+   {id:"ext",l:91,t:47,w:6,h:19,name:"소화기",tip:"빨간 소화기. 작은 불일 때 어른이 쓰는 것이다. 우리가 할 일은 먼저 대피!"} ]
+];
+
+// ===== 격자 지도 =====
+const GRIDS={
+ 17:{rows:["###.I.G","..#D...","###...I",".BBB#.I",".I#...I","H...###"],
+  T:{".":["","","#eef3f6"],"#":["","눈 더미","#97a9b7",1],"I":["","건물 그늘","#5d7a99"],"B":["","다리","#8a7f73"],"D":["","내리막","#c4d4e2"],"H":["🏠","우리 집","#f3d38a"],"G":["🏡","할머니 댁","#f3d38a"]},
+  bad:{I:"그늘진 길은 눈이 녹지 않아 살얼음이 남아 있어요!",B:"다리 위는 아래위로 찬 바람이 불어 길보다 먼저 얼어요(블랙아이스)!",D:"얼어붙은 내리막길은 미끄러져 크게 다칠 수 있어요!"},
+  goal:{G:1},note:"흰 칸: 눈을 치운 햇볕 드는 길 · 회색 칸: 쌓인 눈(못 지나가요)"},
+ 21:{rows:["X..KF##","##.KK.E","....#..",".##.#.#",".......","###S###"],
+  T:{".":["","","#e2dccf"],"#":["","","#4a535c",1],"K":["💨","연기","#7b848c"],"F":["🔥","불","#b23a22"],"S":["🧪","과학실","#f3d38a"],"X":["🚪","비상구","#2fb36a"],"E":["🛗","엘리베이터","#6d8fc4"]},
+  bad:{K:"연기가 가득한 칸을 지나갔어요!",F:"불이 난 칸을 지나갔어요!"},
+  goal:{X:1,E:"지진·화재 때 엘리베이터는 멈추거나 연기에 갇힐 수 있어요!"},note:"밝은 칸: 복도 · 어두운 칸: 벽과 교실(못 지나가요)"}
+};
+
+// ===== 퍼즐 (문제 번호 = 순위판 번호) =====
+const P={
+ // ---------- 봄 ----------
+ 1:{type:"multi",title:"생존 가방 챙기기",
+   story:"오후부터 황사가 온대요. 오전에 뒷산 쉼터만 다녀오기로 했어요. 등산 가방에 넣을 물건을 <b>모두</b> 고르세요. (넣으면 안 되는 물건도 섞여 있어요)",
+   items:[["보건용 마스크 (KF80 이상)",1],["물병",1],["손수건",1],["충전한 휴대폰",1],["얇은 면 마스크",0],["라이터·성냥",0],["휴대용 버너",0],["게임기",0]],
+   hint:"황사 때 쓰는 마스크는 'KF' 표시가 있는 보건용 마스크야. 그리고 산에는 불씨가 될 물건을 가져가면 안 돼.",
+   why:"황사·미세먼지 때는 외출할 때 마스크를 착용해요. 먼지를 걸러 주는 건 KF80 이상 보건용 마스크예요. 산에는 라이터·버너처럼 불씨가 될 물건을 가져가지 않아요.",
+   gain:["보건용 마스크","물병","손수건","충전한 휴대폰"]},
+ 2:{type:"choice",title:"연기를 발견했다!",
+   story:"산 너머에서 시커먼 연기가 솟아요. 타닥타닥 타는 소리도 들려요. <b>가장 먼저</b> 할 일은?",
+   opts:[["바로 119에 신고한다",1],["사진부터 찍어 가족 단톡방에 올린다",0],["작은 불일지 모르니 나뭇가지로 끄러 간다",0],["누군가 신고했을 테니 쉬던 걸 계속한다",0]],
+   hint:"교과서 '산불 대처 요령' 첫 번째 줄을 떠올려 봐.",
+   why:"산불을 발견하면 즉시 119에 신고해요. '누군가 했겠지'라고 생각하면 아무도 신고하지 않을 수 있어요."},
+ 3:{type:"lock",title:"여기가 어디냐면…",
+   story:"119 상황실에서 위치를 물어요. 산이라 주소가 없어요! 주변 어딘가에 있는 <b>국가지점번호</b>를 찾아 알려 주세요.",
+   hint:"이정표 기둥의 노란 번호판이 벚꽃 가지에 가려져 있어. 가지를 눌러 치우면 한글 2글자와 숫자 8자리가 보여.",
+   why:"국가지점번호는 주소가 없는 산·바닷가의 위치를 한글 2자리+숫자 8자리로 나타낸 번호예요. 등산로 표지판이나 갈림길에 붙어 있어서, 119에 불러 주면 구조대가 정확한 곳으로 올 수 있어요."},
+ 4:{type:"map",title:"어느 길로 대피할까?",
+   story:"119: \"지금 바로 산에서 벗어나세요!\" 길은 세 갈래예요. 주변을 잘 살펴보고 <b>대피할 길</b>을 고르세요.",
+   opts:[["← 마을회관 1.2km (내리막)",1],["↑ 정상 전망대 0.6km (오르막)",0,"불은 위로 빠르게 번져 올라와요. 산불보다 높은 곳은 위험해요!"],["→ 계곡 쉼터 0.8km (내리막)",0,"그쪽은 바람이 불어 가는 쪽, 불길이 번져 가는 쪽이에요!"]],
+   hint:"바람자루의 꼬리는 바람이 '불어 가는' 쪽을 가리켜. 교과서에는 불길을 등지고 바람이 '불어오는' 방향으로 가라고 했지?",
+   why:"산불은 바람이 불어 가는 쪽으로 번져요. 그래서 불길을 등지고 바람이 불어오는 방향으로 멀리 이동해요. 불은 위쪽으로도 빨리 번지니 산불보다 높은 곳은 피해요."},
+ 5:{type:"multi",live:"smoke",title:"연기가 몰려와요!",
+   story:"바람이 휘몰아치며 연기가 길까지 내려왔어요! 눈이 따갑고 기침이 나요. 체력이 줄고 있어요. 지금 할 행동을 <b>모두</b> 고르세요.",
+   items:[["손수건으로 코와 입을 막는다",1],["자세를 낮추고 이동한다",1],["가족과 손을 잡고 함께 움직인다",1],["정한 길(마을회관 쪽)로 계속 내려간다",1],["연기를 피해 정상 쪽으로 뛰어 올라간다",0],["숨이 답답하니 손수건을 떼고 크게 숨쉰다",0],["연기 사진을 찍어 올린다",0],["무서우니 쉼터로 돌아가 숨는다",0]],
+   hint:"연기는 위로 올라가. 그리고 이미 정한 대피 방향을 바꿀 이유가 있을까?",
+   why:"연기 속에서는 코와 입을 막고 자세를 낮춰요. 연기는 위로 차오르기 때문이에요. 일행과 떨어지지 말고 정한 대피 방향으로 계속 이동해요."},
+ 6:{type:"spot",title:"길이 막혔어요!",
+   story:"툭! 불똥이 앞쪽 낙엽에 떨어져 불이 붙었어요. 길이 막혀 더 갈 수 없어요. 불길이 지나갈 때까지 <b>어디에 엎드려야</b> 할까요?",
+   opts:[["🍂 마른 낙엽이 수북한 비탈",0,"낙엽은 불이 가장 잘 붙는 연료예요!"],["🌲 커다란 소나무 아래 (솔잎이 쌓임)",0,"솔잎과 나뭇가지가 많아 불이 크게 붙어요!"],["🪨 낙엽·나뭇가지가 없는 바위 옆 흙바닥",1],["🌿 덤불이 우거진 계곡 아래",0,"덤불은 잘 타고, 계곡은 불과 연기가 몰려오는 통로가 될 수 있어요!"]],
+   hint:"불이 붙으려면 탈 것(연료)이 있어야 해. 탈 것이 가장 적은 곳은? 쉼터에서 본 곳 중에 떠오르는 데가 있을지도.",
+   why:"대피하지 못했을 때는 낙엽·나뭇가지 등이 없는 곳에서, 주변 낙엽을 긁어낸 뒤 얼굴을 가리고 불길이 지나갈 때까지 엎드려요."},
+ 7:{type:"multi",title:"집에 돌아와서",
+   story:"무사히 집에 왔어요! 오후부터 황사도 시작됐어요. 집에서 할 일을 <b>모두</b> 고르세요.",
+   items:[["손과 몸을 깨끗이 씻는다",1],["특히 눈·코·입을 깨끗이 씻는다",1],["밖에서 입은 옷은 털고 세탁한다",1],["걱정하는 친척에게 무사하다고 알린다",1],["연기 냄새를 빼려고 창문을 활짝 연다",0],["피곤하니 씻지 않고 바로 잔다",0],["쓴 보건용 마스크를 빨아서 다시 쓴다",0],["눈이 따가우니 손으로 세게 비빈다",0]],
+   hint:"교과서 황사 그림의 말풍선을 떠올려 봐. 그리고 오후부터 황사가 시작됐다는 걸 잊지 마.",
+   why:"집에 돌아오면 손과 몸, 특히 눈·코·입을 깨끗이 씻어요. 황사 때는 창문을 닫아요. 보건용 마스크는 빨면 먼지를 거르는 기능이 떨어져 다시 쓰지 않아요."},
+ // ---------- 여름 ----------
+ 8:{type:"num",title:"에어컨 리모컨",unit:"℃",
+   gen:()=>({t:R(31,36),h:R(60,85),hr:R(1,4)}),ans:I=>String(I.t-5),
+   story:I=>`바깥 기온 <b>${I.t}℃</b> · 습도 ${I.h}% · 오후 ${I.hr}시. 에어컨을 켜고 <b>희망 온도</b>를 맞추세요. 너무 시원하게 하면 냉방병에 걸려요.`,
+   hint:"교과서 무더위 그림 말풍선: '실내외 온도 차를 ○℃ 내외로'. 습도와 시각은 함정이야.",
+   why:"실내외 온도 차가 너무 크면 냉방병이 생기기 쉬워요. 실내외 온도 차를 5℃ 내외로 맞춰요."},
+ 9:{type:"choice",title:"마트는 언제 갈까?",
+   story:"엄마: \"폭염경보래. 저녁 반찬 사러 마트에 가야 하는데, 언제 출발할까?\" 마트까지는 걸어서 15분이에요.",
+   opts:[["오후 6시 (해가 조금 진 뒤)",1],["오후 2시 (점심 먹고 바로)",0,"오후 2시는 가장 더운 시간이 막 시작될 때예요!"],["오후 3시 30분",0,"오후 2~5시는 하루 중 가장 더운 시간이에요!"],["오후 4시 30분",0,"출발은 4시 30분이지만 돌아올 때까지 가장 더운 시간이 이어져요!"]],
+   hint:"교과서 무더위 그림 아래 문장: '가장 더운 오후 ○~○시에는 외출을 자제합니다.'",
+   why:"물을 자주 마시고, 하루 중 가장 더운 오후 2~5시에는 외출을 자제해요."},
+ 10:{type:"multi",live:"water",title:"물이 차오른다!",
+   story:"흙탕물이 순식간에 발목까지 찼어요! 물이 계속 차오르고 체력이 줄고 있어요. 지금 할 행동을 <b>모두</b> 고르세요.",
+   items:[["차는 그대로 두고 바로 대피한다",1],["가족과 함께 붙어서 움직인다",1],["땅 위(지상)로 올라가는 길을 찾는다",1],["물에 잠긴 전기 설비 가까이 가지 않는다",1],["차를 지상으로 빼려고 다시 시동을 건다",0],["엘리베이터를 불러 타고 올라간다",0],["트렁크에 실은 장바구니부터 챙긴다",0],["물이 빠질 때까지 차 안에서 기다린다",0]],
+   hint:"교과서 호우·침수 그림: '바닥에 물이 조금이라도 차오르면 ○○합니다.' 차와 물건보다 중요한 건?",
+   why:"바닥에 물이 조금이라도 차오르면 바로 대피해요. 지하는 물이 몇 분 만에 가득 찰 수 있고, 물이 차면 차 문도 열기 어려워요. 물에 닿은 전기 설비는 감전 위험이 있어요."},
+ 11:{type:"map",title:"어느 문으로 나갈까?",
+   story:"땅 위로 올라가야 해요. 나갈 수 있는 길은 네 가지예요. 주차장 안을 잘 살펴보고 <b>대피할 길</b>을 고르세요.",
+   opts:[["오른쪽 비상계단 (한 단 높은 문)",1],["왼쪽 비상계단 (경사로 옆 문)",0,"그 계단으로 물이 쏟아져 내려오고 있어요! 물살을 거슬러 오르면 넘어져요."],["엘리베이터",0,"침수·정전 때 엘리베이터는 멈추거나 그 안에 갇힐 수 있어요!"],["차량 경사로로 걸어 올라가기",0,"물살이 가장 센 곳이에요. 무릎 아래 물살에도 사람이 넘어질 수 있어요!"]],
+   hint:"물은 높은 곳에서 낮은 곳으로 쏟아져. 물이 쏟아져 들어오는 쪽과 아직 마른 쪽을 찾아봐.",
+   why:"물이 들어오는 방향을 피해, 계단을 이용해 높은 곳으로 대피해요. 침수 때는 엘리베이터를 타지 않아요."},
+ 12:{type:"choice",title:"차만 빼고 올게",
+   story:"1층에 도착! 그때 방송이 나와요. \"지하주차장 차량을 지상으로 옮겨 주십시오.\" 아빠가 차 키를 꺼내며 \"금방 차만 빼고 올게\" 하세요. 뭐라고 말할까요?",
+   opts:[["\"안 돼요! 물이 차는 지하에는 다시 내려가면 안 돼요. 차보다 사람이 먼저예요!\"",1],["\"빨리 다녀오세요!\"",0,"지하주차장은 몇 분 만에 천장까지 물이 찰 수 있어요!"],["\"저도 같이 내려가서 도와 드릴게요!\"",0,"두 사람 모두 위험해져요!"],["\"엘리베이터 타면 금방 다녀오실 수 있어요!\"",0,"침수 중에 엘리베이터는 더 위험해요!"]],
+   hint:"교과서 호우·침수 마지막 그림: '낮은 지대에 ○○○○ 않습니다.'",
+   why:"물이 차오르는 지하주차장·지하차도 같은 낮은 지대에는 들어가지 않아요. 차는 다시 살 수 있지만 사람은 그렇지 않아요."},
+ 13:{type:"multi",title:"친구가 어지러워요!",
+   story:"다음 날 폭염 속에 젖은 짐을 나르던 친구가 얼굴이 빨개지고 어지럽다며 주저앉았어요. <b>말은 할 수 있어요.</b> 도움이 되는 행동을 <b>모두</b> 고르세요.",
+   items:[["그늘이나 시원한 실내로 옮긴다",1],["어른께 바로 알리고, 상태가 나쁘면 119에 신고한다",1],["옷을 느슨하게 하고 물수건으로 몸을 식힌다",1],["의식이 있으니 시원한 물을 조금씩 마시게 한다",1],["몸을 데우려고 따뜻한 차를 마시게 한다",0],["괜찮다고 하니 혼자 쉬게 두고 다시 일한다",0],["햇볕이 드는 곳에 눕혀 쉬게 한다",0],["정신을 잃어도 물을 억지로 먹인다",0]],
+   hint:"핵심은 '열 식히기'와 '어른께 알리기'. '의식'이라는 말이 들어간 카드를 잘 읽어 봐.",
+   why:"더위로 쓰러진 사람은 시원한 곳으로 옮겨 몸을 식히고 어른께 알려요. 의식이 없는 사람에게 물을 먹이면 숨이 막힐 수 있어요."},
+ // ---------- 겨울 ----------
+ 14:{type:"choice",title:"어떤 특보일까?",
+   gen:()=>{const k=pick(["주의","경보","산지"]),cm=k==="주의"?R(6,18):R(21,28);return {k,cm,place:k==="산지"?pick(["대관령","진부령","미시령"])+"(산지)":pick(["우리 동네","아산","천안"])+"(평지)"}},
+   story:I=>`재난문자 속 예상 적설은 <b>${I.place} ${I.cm}cm</b>예요. 이 지역에는 어떤 특보가 내려질까요?`,
+   rule:"대설 특보 기준 (24시간 동안 새로 쌓일 눈)<br>5cm 이상 → <b>대설주의보</b> · 20cm 이상 → <b>대설경보</b><br>※ 단, 산지는 30cm 이상일 때 대설경보",
+   opts:[["특보 없음",0],["대설주의보",0],["대설경보",0]],okOf:I=>I.k==="경보"?2:1,
+   hint:"'산지'라고 적혀 있으면 경보 기준이 30cm야. 20cm를 넘어도 주의보일 수 있어!",
+   why:"대설 특보를 확인하면 미리 눈을 치우고 외출을 줄이는 등 대비할 수 있어요."},
+ 15:{type:"multi",title:"정전된 밤 버티기",
+   story:"보일러가 멈춘 깜깜한 집. 오늘 밤은 집 안에서 버텨야 해요. 할 일을 <b>모두</b> 고르세요. 집 안 물건이 힌트가 될 수 있어요.",
+   items:[["담요를 겹쳐 덮고 두꺼운 옷을 껴입는다",1],["촛불 대신 손전등을 쓴다",1],["건전지 라디오로 재난 방송을 듣는다",1],["수도꼭지를 살짝 틀어 물을 졸졸 흘려 둔다",1],["가스레인지를 켜 놓고 난로처럼 쓴다",0],["거실에서 숯불을 피워 몸을 녹인다",0],["촛불을 켜 둔 채 잠든다",0],["심심하니 휴대폰으로 영상을 계속 본다",0]],
+   hint:"집 안을 손전등으로 비춰 봐. 라디오, 수도꼭지, 담요, 가스레인지에 각각 설명이 있어.",
+   why:"정전·한파 때는 옷과 담요로 체온을 지키고, 불이 날 수 있는 촛불 대신 손전등을 써요. 실내에서 가스레인지나 숯불을 피우면 화재와 일산화탄소 중독 위험이 있어요. 물을 조금 흘려 두면 수도관 동파를 막을 수 있어요."},
+ 16:{type:"multi",title:"빙판길 나가기 전",
+   story:"전기가 들어왔어요! 그런데 옆집 할머니가 전화를 안 받으세요. 아빠와 할머니 댁에 가 보기로 했어요. 빙판길에 나가기 전과 걸을 때 할 일을 <b>모두</b> 고르세요.",
+   items:[["장갑을 끼고 손은 주머니 밖으로 꺼내 걷는다",1],["보폭을 작게 하고 천천히 걷는다",1],["미끄럼 방지 밑창이 있는 털장화를 신는다",1],["모자·목도리로 몸을 따뜻하게 감싼다",1],["추우니 두 손을 주머니에 넣고 걷는다",0],["휴대폰 지도를 보면서 걷는다",0],["늦기 전에 빙판길을 뛰어간다",0],["가벼운 운동화를 신는다",0]],
+   hint:"교과서 대설·한파·빙판길 그림의 말풍선 두 개를 떠올려 봐.",
+   why:"주머니에 손을 넣거나 스마트폰을 보며 걸으면 넘어질 때 크게 다쳐요. 보온에 신경 쓰고, 미끄럼 방지 신발을 신고 천천히 걸어요."},
+ 17:{type:"grid",title:"할머니 댁 가는 길",
+   story:"우리 집에서 할머니 댁까지 <b>미끄러지지 않을 길</b>을 그리세요. 칸을 이어서 누르면 길이 그려져요.",
+   hint:"얼음은 햇볕이 안 드는 곳, 그리고 다리 위에 오래 남아. 내리막도 조심!",
+   why:"빙판은 그늘진 곳과 다리 위에 잘 생기고, 투명해서 잘 안 보여요(블랙아이스). 햇볕이 잘 드는 넓은 길로 돌아가는 게 안전해요."},
+ 18:{type:"choice",title:"도와주세요!",
+   story:"할머니가 마당 빙판에 미끄러져 일어나지 못하세요! 아빠가 할머니 곁을 지키는데, 휴대폰이 추위에 꺼져 버렸어요. 골목엔 아무도 안 보여요. 어떻게 도움을 청할까요?",
+   opts:[["가방 속 호루라기를 세게, 짧게 여러 번 불어 주변에 알린다",1],["할머니를 일으켜 업고 집으로 모셔 간다",0,"넘어진 사람을 함부로 움직이면 더 다칠 수 있어요!"],["너무 추우니 모두 집에 가서 기다린다",0,"다친 할머니가 추위 속에 혼자 남게 돼요!"],["\"도와주세요!\" 하고 계속 소리친다",0,"목소리는 금방 쉬고 멀리 가지 않아요. 가방 속을 떠올려 봐요!"]],
+   hint:"봄에 소방대원 아저씨가 준 물건, 기억나?",
+   why:"휴대폰이 안 될 때 호루라기 소리는 목소리보다 멀리 가고 힘도 덜 들어요. 다친 사람은 함부로 움직이지 말고 체온을 지켜 주며 구조를 기다려요."},
+ // ---------- 학교 ----------
+ 19:{type:"order",live:"quake",k:4,title:"교실이 흔들려요!",
+   story:"과학실이 크게 흔들려요! 체력이 줄고 있어요. 흔들릴 때부터 운동장에 갈 때까지 할 행동을 <b>순서대로 4개</b> 고르세요. 필요 없는 카드도 섞여 있어요.",
+   cards:[["실험대 아래로 들어가 다리를 꽉 잡는다",1],["흔들림이 멈추면 가스와 전기를 차단한다",2],["문을 열어 출구를 확보한다",3],["머리를 보호하며 계단으로 운동장에 간다",4],["엘리베이터를 타고 빠르게 내려간다",0],["흔들리는 중에 바로 복도로 뛰어나간다",0]],
+   hint:"흔들리는 동안에는 움직이지 않아. 흔들림이 '멈춘 뒤'에 할 일을 교과서 그림 순서대로 떠올려 봐.",
+   why:"흔들리는 동안은 탁자 아래에서 몸을 보호하고, 멈추면 화재를 막기 위해 가스와 전기를 차단하고 출구를 확보한 뒤 머리를 보호하며 계단으로 대피해요."},
+ 20:{type:"choice",title:"가스 밸브 잠그기",
+   story:"흔들림이 멈췄어요. 선생님: \"가스 밸브 좀 잠가 줄래?\" 벽의 노란 가스관에 빨간 손잡이 밸브가 있어요. 어떻게 할까요?",
+   opts:[["손잡이를 가스관과 직각(十자 모양)이 되게 돌린다",1],["손잡이를 가스관과 같은 방향(나란히)으로 돌린다",0,"지금이 바로 그 상태예요. 나란한 건 '열림'이에요!"],["가스가 새는지 라이터를 켜서 확인한다",0,"가스가 샐 때 불을 켜면 폭발할 수 있어요!"],["밸브는 두고 실험대 가스 꼭지만 계속 열어 둔다",0,"가스가 계속 새어 나와요!"]],
+   hint:"밸브를 눌러 지금 손잡이가 어느 방향인지 봐. 지금 상태가 '열림'이야.",
+   why:"레버형 가스 밸브는 손잡이가 가스관과 나란하면 열림, 직각(十자)이면 잠김이에요. 흔들림이 멈추면 화재 예방을 위해 가스와 전기를 차단해요."},
+ 21:{type:"grid",title:"복도 탈출",
+   story:"따르르릉! 화재 경보가 울려요. 복도 끝 준비실에서 불이 나 연기가 퍼지고 있어요. 과학실에서 <b>밖으로 나가는 길</b>을 그리세요.",
+   hint:"과학실 벽의 대피 안내도를 봤어? 연기 칸은 지나가면 안 돼.",
+   why:"화재 때는 엘리베이터 대신 계단과 비상구를 이용하고, 연기가 없는 쪽으로 신속하게 이동해요."},
+ 22:{type:"multi",live:"smoke",title:"연기 속을 지날 때",
+   story:"비상구로 가는 계단에도 연기가 조금씩 들어와요. 체력이 줄고 있어요. 올바른 행동을 <b>모두</b> 고르세요.",
+   items:[["손수건이나 옷소매로 코와 입을 막는다",1],["자세를 낮추고 이동한다",1],["한 손으로 벽을 짚으며 이동한다",1],["문손잡이가 뜨거우면 열지 않고 다른 길을 찾는다",1],["연기 사진을 찍어 친구에게 보낸다",0],["두고 온 가방을 가지러 과학실로 돌아간다",0],["허리를 펴고 최대한 빨리 뛴다",0],["엘리베이터 앞에서 기다린다",0]],
+   hint:"연기는 위로 올라가. 그리고 문 너머에 불이 있는지 알아보는 방법이 있어.",
+   why:"연기는 위쪽에 먼저 차요. 코와 입을 막고 자세를 낮춰, 벽을 짚으며 비상구로 이동해요. 뜨거운 문 너머에는 불이 있을 수 있어요."},
+ 23:{type:"choice",title:"운동장에서 기다리는 중",
+   story:"무사히 운동장으로 대피했어요. 친구가 \"흔들림 멈췄잖아. 교실에 휴대폰 두고 왔는데 가지러 가자!\"라고 해요. <b>가장 올바른 행동</b>은?",
+   opts:[["여진이 올 수 있으니, 선생님 안내가 있을 때까지 운동장 가운데에서 기다리자고 한다",1],["흔들림이 멈췄으니 빨리 뛰어갔다 온다",0,"큰 지진 뒤에는 여진이 올 수 있어요!"],["햇볕을 피해 건물 벽 바로 옆에 붙어서 기다린다",0,"건물에서 유리나 벽돌이 떨어질 수 있어요!"],["계단은 위험하니 엘리베이터로 같이 다녀온다",0,"지진 뒤 엘리베이터는 멈출 수 있어요!"]],
+   hint:"큰 지진 뒤에는 작은 흔들림이 또 올 수 있어. 건물 근처에서는 무엇이 떨어질 수 있을까?",
+   why:"큰 지진 뒤에는 여진이 올 수 있어요. 건물에서 떨어진 넓은 곳에서 선생님 안내를 기다려요."}
+};
+const TOTAL=Object.keys(P).length;
+
+// ===== 장면 =====
+const D1="4월 12일 토요일 · 맑음", D2="7월 25일 금요일 · 폭염경보", D3="12월 9일 화요일 · 눈", D4="12월 22일 월요일 · 맑음";
+const SC=[
+ // ---------- 봄 ----------
+ {ch:0,mode:"diary",img:"d_spring",chapter:1,text:"오늘은 엄마, 아빠랑 뒷산 쉼터까지 등산 가는 날!<br>그런데 아침 일찍 휴대폰이 요란하게 울렸다.",date:D1,btn:"휴대폰 보기"},
+ {ch:0,mode:"diary",img:"d_spring",sms:"[재난문자] 오늘 오후부터 황사가 유입되어 미세먼지 농도가 '매우 나쁨'으로 높아지겠습니다. 외출 시 보건용 마스크를 착용하고, 실외 활동을 줄여 주시기 바랍니다.",date:D1,text:"엄마: \"오전은 괜찮대. 일찍 다녀오자! 나가기 전에 창문 꼭 닫고, 가방은 네가 챙겨.\"",btn:"가방 챙기기"},
+ {ch:0,mode:"diary",img:"d_spring",date:D1,pz:1},
+ {ch:0,mode:"stage",fx:{smoke:0},who:"나",text:"쉼터에 도착! 벚꽃이 한창이다. 마스크를 쓰고 물을 마시며 쉬는데… 어디선가 <b>타는 냄새</b>가 난다.",btn:"주변 살펴보기"},
+ {ch:0,mode:"stage",fx:{smoke:.45},look:"smoke",who:"나",text:"이상하다. 이 냄새는 어디서 나는 걸까?"},
+ {ch:0,mode:"stage",fx:{smoke:.5},pz:2},
+ {ch:0,mode:"stage",fx:{smoke:.5},call:[["119","119입니다. 무슨 일이세요?"],["나","뒷산에 불이 났어요! 연기가 엄청 많아요!"],["119","침착하게 위치를 알려 주세요. 산에는 위치를 알려 주는 '국가지점번호'판이 있어요. 찾아서 불러 주세요."]],btn:"번호 찾기"},
+ {ch:0,mode:"stage",fx:{smoke:.55},pz:3},
+ {ch:0,mode:"stage",fx:{smoke:.6},call:[["119","확인했습니다. 소방대가 출동합니다. 지금 바로 산에서 벗어나 대피하세요!"]],btn:"대피하기"},
+ {ch:0,mode:"stage",fx:{smoke:.6},pz:4},
+ {ch:0,mode:"stage",fx:{smoke:.75,pan:1},who:"나",text:"불길을 등지고 마을회관 쪽 내리막길로 서둘러 내려간다. 그런데 갑자기 바람이 휘몰아치더니…",btn:"!",whoosh:1},
+ {ch:0,mode:"stage",fx:{smoke:1,pan:1},pz:5},
+ {ch:0,mode:"stage",fx:{smoke:.85,pan:1},who:"나",text:"자세를 낮추고 손수건으로 코와 입을 막고 걸었다. 그때…",btn:"앗!"},
+ {ch:0,mode:"stage",fx:{smoke:.9,pan:1,ember:1},pz:6},
+ {ch:0,mode:"stage",fx:{smoke:.35,pan:1},who:"나",text:"아빠와 주변 낙엽을 긁어내고, 손수건으로 얼굴을 가린 채 엎드렸다. 뜨거운 바람이 지나가고… 잠시 뒤 소방대원 아저씨가 우리를 마을회관까지 데려다주셨다.<br><br>🎒 <b>호루라기</b>를 받았다! \"위급할 땐 이걸 불어. 소리는 멀리까지 가거든.\"",btn:"집으로",gain:"호루라기"},
+ {ch:0,mode:"diary",img:"d_spring",date:"4월 12일 토요일 · 오후 황사",pz:7},
+ {ch:0,mode:"diary",img:"d_spring",date:"4월 12일 토요일 · 오후 황사",text:"오늘 뒷산에서 산불을 만났다. 119에 국가지점번호로 위치를 알리고, 불길을 등지고 바람이 불어오는 쪽으로 대피했다. 길이 막혔을 땐 낙엽 없는 곳에 엎드렸다. 무서웠지만 배운 대로 하니 살 수 있었다.",btn:"여름으로 →"},
+ // ---------- 여름 ----------
+ {ch:1,mode:"diary",img:"d_summer",chapter:1,date:D2,text:"학교 끝나고 집에 오니 완전 찜통이다. 휴대폰엔 폭염경보 문자. 에어컨부터 켜자!",btn:"리모컨 들기"},
+ {ch:1,mode:"diary",img:"d_summer",date:D2,pz:8},
+ {ch:1,mode:"diary",img:"d_summer",date:D2,pz:9},
+ {ch:1,mode:"stage",fx:{water:4},who:"나",text:"마트에 다녀오는데 갑자기 하늘이 뚫린 듯 비가 쏟아졌다. 지하 2층에 차를 세우고 내리는데 발밑에서 '찰방' 소리가… 그리고 휴대폰이 울렸다.",btn:"휴대폰 보기"},
+ {ch:1,mode:"stage",fx:{water:10},sms:"[재난문자] 현재 시간당 50mm 이상 매우 강한 비가 내리고 있습니다. 지하주차장·지하차도 등 낮은 곳에 들어가지 말고, 안전한 곳으로 대피하세요.",look:"ramp",who:"나",text:"물이 어디서 이렇게 들어오는 거지?"},
+ {ch:1,mode:"stage",fx:{water:12},pz:10},
+ {ch:1,mode:"stage",fx:{water:30},pz:11},
+ {ch:1,mode:"stage",fx:{water:45},who:"나",text:"오른쪽 계단 문을 열고 한 층, 또 한 층… 숨이 턱까지 찼지만 1층 현관에 도착했다!",btn:"휴, 살았다"},
+ {ch:1,mode:"diary",img:"d_summer",date:D2,pz:12},
+ {ch:1,mode:"diary",img:"d_summer",date:D2,text:"아빠가 고개를 끄덕이며 차 키를 넣으셨다. 잠시 뒤 지하주차장은 천장 가까이 물에 잠겼다고 한다. 관리사무소 아저씨가 \"정전될 수 있으니 이거 챙겨요\" 하며 손전등을 나눠 주셨다.<br>🎒 <b>손전등</b>을 받았다!",btn:"다음 날",gain:"손전등"},
+ {ch:1,mode:"diary",img:"d_summer",date:"7월 26일 토요일 · 폭염경보",pz:13},
+ {ch:1,mode:"diary",img:"d_summer",date:"7월 26일 토요일 · 폭염경보",text:"어제는 물, 오늘은 더위. 바닥에 물이 조금이라도 차오르면 바로 대피하고, 낮은 곳엔 들어가지 않기! 더운 날엔 물 자주 마시고 오후 2~5시엔 밖에 나가지 않기!",btn:"겨울로 →"},
+ // ---------- 겨울 ----------
+ {ch:2,mode:"diary",img:"d_winter",chapter:1,date:D3,text:"밤새 함박눈이 펑펑 내린다. 아빠 휴대폰에 재난문자가 왔다.",btn:"휴대폰 보기"},
+ {ch:2,mode:"diary",img:"d_winter",sms:I=>`[재난문자] 오늘 밤부터 내일 아침까지 ${I[14].place} 예상 적설 ${I[14].cm}cm. 외출을 자제하고 내 집 앞 눈 치우기에 협조 바랍니다.`,date:D3,pz:14},
+ {ch:2,mode:"stage",fx:{dark:1,snow:1},who:"나",text:"밤 9시. '툭' 하는 소리와 함께 불이 모두 꺼졌다. 정전이다! 너무 깜깜해서 아무것도 안 보인다. 불을 밝힐 게 없을까?",look:"torch"},
+ {ch:2,mode:"stage",fx:{dark:1,snow:1},who:"아빠",text:"\"현관문이 눈에 막혀서 안 열리네. 보일러도 멈췄고… 오늘 밤은 집에서 버텨야겠다. 집 안을 한번 둘러볼래?\"",btn:"둘러보기"},
+ {ch:2,mode:"stage",fx:{dark:1,snow:1},pz:15},
+ {ch:2,mode:"stage",fx:{dark:1,snow:1},who:"나",text:"라디오에서 '내일 아침 전기가 복구될 예정입니다' 하는 방송이 나왔다. 담요를 겹쳐 덮고 아빠랑 꼭 붙어 잤다.",btn:"다음 날 아침"},
+ {ch:2,mode:"diary",img:"d_winter",date:"12월 10일 수요일 · 한파특보",text:"전기가 들어왔다! 아빠랑 집 앞 눈부터 치웠다. 그런데 옆집 할머니가 아침부터 전화를 안 받으신다.",btn:"할머니 댁에 가 보기"},
+ {ch:2,mode:"diary",img:"d_winter",date:"12월 10일 수요일 · 한파특보",pz:16},
+ {ch:2,mode:"diary",img:"d_winter",date:"12월 10일 수요일 · 한파특보",pz:17},
+ {ch:2,mode:"diary",img:"d_winter",date:"12월 10일 수요일 · 한파특보",pz:18},
+ {ch:2,mode:"diary",img:"d_winter",date:"12월 10일 수요일 · 한파특보",whistle:1,text:"삐익- 삐익- 삐익! 호루라기 소리를 듣고 이웃 아저씨가 달려와 119에 신고해 주셨다. 구급대원이 올 때까지 할머니께 담요를 덮어 드렸다. 할머니가 고맙다며 핫팩을 쥐여 주셨다.<br>🎒 <b>핫팩</b>을 받았다!",btn:"학교로 →",gain:"핫팩"},
+ // ---------- 학교 ----------
+ {ch:3,mode:"diary",img:"d_school",chapter:1,date:D4,text:"방학 전 마지막 과학 실험 시간! 오늘은 가스 불꽃 색깔을 관찰한다. 실험 준비를 하는데 바닥 아래서 '우르릉' 소리가…",btn:"!"},
+ {ch:3,mode:"stage",fx:{},rumble:1,pz:19},
+ {ch:3,mode:"stage",fx:{},who:"나",text:"흔들림이 멈췄다. 교실은 엉망이다. 다들 실험대 아래에서 조심조심 나왔다. 주변을 둘러보자.",btn:"둘러보기"},
+ {ch:3,mode:"stage",fx:{},pz:20},
+ {ch:3,mode:"stage",fx:{smoke:.4},bell:1,who:"선생님",text:"\"전기 차단기도 내렸어요. 다들 손수건 꺼내고, 선생님 따라… 어? 화재경보다! 준비실에서 불이 났어요!\"",btn:"대피!"},
+ {ch:3,mode:"stage",fx:{smoke:.6},pz:21},
+ {ch:3,mode:"stage",fx:{smoke:.9,fog:1},pz:22},
+ {ch:3,mode:"diary",img:"d_school",date:D4,pz:23},
+ {ch:3,mode:"diary",img:"d_end",date:"12월 31일 수요일 · 1년 일기 끝",end:1,text:"봄엔 산불, 여름엔 물난리와 폭염, 겨울엔 폭설과 빙판길, 그리고 학교에서 지진과 불까지. 정말 다사다난한 1년이었다. 그래도 배운 대로, 침착하게 행동하니 모두 지나갔다. 내년에도 날씨와 재난 정보를 꼭 확인해야지!",btn:"1년 끝 · 결과 보기"}
+];
+
+// ===== 상태 =====
+let S=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function newGame(n,room){
+ const inst={};
+ for(const [k,p] of Object.entries(P)){
+  const o=p.gen?p.gen():{};
+  if(p.items)o.ord=shuf(p.items.map((x,i)=>i));
+  if(p.opts)o.ord=shuf(p.opts.map((x,i)=>i));
+  if(p.cards)o.ord=shuf(p.cards.map((x,i)=>i));
+  inst[k]=o;
+ }
+ const ko=["다사","라바","마아","바자","사차"];
+ inst[3]={ko:pick(ko),num:String(R(1000,9999))+String(R(1000,9999))};
+ inst[3].kos=shuf(ko).slice(0,4);if(!inst[3].kos.includes(inst[3].ko))inst[3].kos[R(0,3)]=inst[3].ko;
+ S={n,room:room||"",solved:0,start:Date.now(),i:0,hp:100,bag:[],wrong:{},hints:{},pStart:{},found:{},torch:0,water:0,done:null,inst};
+ save();sync();
+}
+const totalWrong=()=>Object.values(S.wrong).reduce((a,b)=>a+b,0);
+const elapsed=()=>(Date.now()-S.start)/1000+totalWrong()*PEN;
+
+// ===== 칠판으로 실시간 전송 =====
+let syncing=false;
+async function sync(){
+ if(!S||!S.room)return;
+ S.pending=1;save();
+ if(syncing)return;syncing=true;
+ const body={s:S.solved||0,t:Math.round((Date.now()-S.start)/1000),w:totalWrong(),h:Object.keys(S.hints).length,ch:S.done?4:SC[Math.min(S.i,SC.length-1)].ch,at:{".sv":"timestamp"}};
+ if(S.done){body.done=true;body.code=S.done.code}
+ try{
+  const r=await fetch(DB+"rooms/"+S.room+"/p/"+S.n+".json",{method:"PATCH",body:JSON.stringify(body),keepalive:true});
+  if(r.ok||r.status===401||r.status===400){S.pending=0;save();const se=document.getElementById("sent");if(se)se.textContent="✅ 칠판 순위판에 자동으로 올라갔어요!"}
+ }catch(e){}
+ syncing=false;
+}
+setInterval(()=>{if(S&&S.pending)sync()},5000);
+
+// ===== HUD =====
+function hud(){
+ const h=$("#hud");h.hidden=!S||!!S.done;if(h.hidden)return;
+ const c=CH[SC[S.i].ch];
+ document.documentElement.style.setProperty("--cc",c.c);
+ $("#who").textContent=S.n+"번";$("#chap").textContent=c.name+" · "+c.place;
+ $("#hp i").style.width=S.hp+"%";$("#hpL").textContent="체력 "+Math.round(S.hp);
+ $("#muteB").textContent=muted?"🔇":"🔊";
+}
+function tick(){
+ if(!S||S.done)return;
+ $("#clk").textContent=fmt(elapsed());
+ const sc=SC[S.i],p=sc&&sc.pz&&P[sc.pz];
+ if(p&&p.live&&!solved){
+  S.hp=Math.max(25,S.hp-.25);hud();$("#red").style.opacity=S.hp<60?(.9-S.hp/100):0;
+  if(p.live==="water"){S.water=Math.min(40,(S.water||12)+.35);$("#water").style.height=S.water+"%"}
+ }
+ hintTick();
+}
+setInterval(tick,500);
+$("#muteB").onclick=()=>{muted=!muted;try{localStorage.setItem(KEY+"-mute",muted?"1":"0")}catch(e){};hud();ambSet(curAmb);if(!muted)SFX.tap()};
+$("#bagB").onclick=()=>{SFX.tap();const sc=SC[S.i],useT=sc.look==="torch";
+ const m=modal(`<h2 style="font-size:28px">🎒 생존 가방</h2>${S.bag.length?`<div class="bagl">${S.bag.map(b=>`<div>${esc(b)}${useT&&b==="손전등"?`<button data-use="torch">켜기</button>`:""}</div>`).join("")}</div><p style="color:var(--mute);font-size:14px">가방 속 물건은 다음 계절에도 쓸 수 있어요.</p>`:`<p>아직 비어 있어요.</p>`}`,[["닫기",null]]);
+ const u=m.querySelector("[data-use]");if(u)u.onclick=()=>{m.remove();S.torch=1;SFX.tap();save();go()};
+};
+
+function modal(html,btns,cls="card"){
+ const m=document.createElement("div");m.className="modal";
+ m.innerHTML=`<div class="${cls}">${html}<div class="actions" style="justify-content:flex-end">${btns.map((b,i)=>`<button class="${i===btns.length-1?"btn":"ghost"}" data-i="${i}">${b[0]}</button>`).join("")}</div></div>`;
+ document.body.append(m);
+ m.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{m.remove();const f=btns[+b.dataset.i][1];f&&f()});
+ return m;
+}
+
+// ===== 효과: 연기·불똥·눈 =====
+const cv=$("#fx"),cx=cv.getContext("2d");let parts=[],flakes=[],FX={},curAmb=0;
+const puff=document.createElement("canvas");puff.width=puff.height=128;
+{const g=puff.getContext("2d"),r=g.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,"rgba(90,80,74,.8)");r.addColorStop(.6,"rgba(95,85,78,.35)");r.addColorStop(1,"rgba(95,85,78,0)");g.fillStyle=r;g.fillRect(0,0,128,128)}
+function fitCv(){const r=cv.getBoundingClientRect();cv.width=Math.round(r.width);cv.height=Math.round(r.height)}
+new ResizeObserver(fitCv).observe(cv);
+function fxLoop(){
+ const W=cv.width,H=cv.height,sm=FX.smoke||0,pan=FX.pan,inside=S&&SC[S.i]&&SC[S.i].ch>0;
+ cx.clearRect(0,0,W,H);
+ if(sm>0&&parts.length<10+sm*55&&Math.random()<sm){
+  parts.push(pan||inside?{x:Math.random()*W,y:inside?-20+Math.random()*H*.3:-20,vx:(Math.random()-.3)*.8,vy:.2+Math.random()*.4,r:H*(.12+Math.random()*.15),life:1}
+   :{x:W*(.7+Math.random()*.28),y:H*(.18+Math.random()*.06),vx:.2+Math.random()*.5,vy:-(.2+Math.random()*.35),r:H*(.05+Math.random()*.06),life:1});
+ }
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.r*=1.004;p.life-=.0035;p.a=Math.min(1,(p.g=(p.g||0)+1)/30)*Math.max(0,p.life);
+  cx.globalAlpha=Math.min(1,p.a*(.5+sm*.5)*(pan||inside?1.6:1));cx.drawImage(puff,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}
+ parts=parts.filter(p=>p.life>0&&p.x<W+200&&p.x>-300);
+ if(FX.ember){cx.globalAlpha=1;for(let k=0;k<14;k++){const t=(performance.now()/1000+k*.37)%2.4,x=W*((k*.137)%1),y=H*(1-t/2.4);cx.fillStyle=k%2?"#ffb347":"#ff6a2a";cx.fillRect(x+Math.sin(t*5+k)*12,y,3,3)}}
+ if(FX.snow){
+  if(flakes.length<90)flakes.push({x:W*(.03+Math.random()*.24),y:H*.06,v:.6+Math.random()*1.2,s:1+Math.random()*2.4});
+  cx.globalAlpha=.95;cx.fillStyle="#fff";
+  for(const f of flakes){f.y+=f.v;f.x+=Math.sin(f.y/18)*.4;cx.beginPath();cx.arc(f.x,f.y,f.s,0,7);cx.fill()}
+  flakes=flakes.filter(f=>f.y<H*.6);
+ }else flakes=[];
+ cx.globalAlpha=1;requestAnimationFrame(fxLoop);
+}
+requestAnimationFrame(fxLoop);
+$("#stage").addEventListener("pointermove",e=>{const r=e.currentTarget.getBoundingClientRect();$("#dark").style.setProperty("--tx",((e.clientX-r.left)/r.width*100)+"%");$("#dark").style.setProperty("--ty",((e.clientY-r.top)/r.height*100)+"%")});
+$("#stage").addEventListener("pointerdown",e=>{const r=e.currentTarget.getBoundingClientRect();$("#dark").style.setProperty("--tx",((e.clientX-r.left)/r.width*100)+"%");$("#dark").style.setProperty("--ty",((e.clientY-r.top)/r.height*100)+"%")},true);
+
+// ===== 화면 그리기 =====
+let ans=null, solved=false, path=[];
+function setStage(sc){
+ const st=$("#stage"),c=CH[sc.ch],bg=$("#bg");
+ st.classList.toggle("diary",sc.mode==="diary");
+ st.classList.toggle("hasimg",!!sc.img);
+ if(sc.img){const src=`assets/${sc.img}.jpg`;if($("#dimgI").getAttribute("src")!==src)$("#dimgI").src=src}
+ if(bg.getAttribute("src")!==c.bg)bg.src=c.bg;bg.alt=c.alt;
+ FX=sc.mode==="stage"?(sc.fx||{}):{};
+ if(sc.mode==="diary"||!FX.smoke){parts=[]}
+ const p=sc.pz&&P[sc.pz];
+ curAmb=Math.max(FX.smoke||0,FX.water?.5:0,p&&p.live==="quake"?.6:0);ambSet(curAmb);
+ bg.style.transform=FX.pan?"scale(1.45)":"none";
+ bg.style.filter=FX.pan?"saturate(.8) brightness(.85)":"none";
+ bg.classList.toggle("quake",!!(p&&p.live==="quake"));
+ if(FX.water!=null&&!(p&&p.live==="water"))S.water=FX.water;
+ $("#water").style.height=(sc.mode==="stage"&&FX.water?S.water:0)+"%";
+ const dk=$("#dark");dk.style.opacity=FX.dark?1:0;dk.classList.toggle("torch",!!S.torch);
+ $("#fog").style.opacity=FX.fog||(FX.smoke>.7)?(Math.max(FX.smoke||0,.8)-.25):0;
+ if(!(p&&p.live))$("#red").style.opacity=0;
+ $("#hot").innerHTML=sc.mode==="stage"&&!FX.pan?HOT[sc.ch].map(h=>`<button class="hs" data-h="${h.id}" style="left:${h.l}%;top:${h.t}%;width:${h.w}%;height:${h.h}%" aria-label="${h.name} 살펴보기"></button>`).join(""):"";
+ $("#hot").querySelectorAll(".hs").forEach(b=>b.onclick=()=>inspect(b.dataset.h));
+ $("#tip").hidden=true;
+}
+function inspect(id){
+ SFX.tap();const sc=SC[S.i],h=HOT[sc.ch].find(x=>x.id===id);
+ S.found[sc.ch+id]=1;save();
+ if(sc.ch===0&&id==="sign")return signZoom();
+ if(sc.ch===0&&id==="bag")return $("#bagB").click();
+ const tp=$("#tip");
+ const dark=FX.dark&&!S.torch;
+ tp.innerHTML=dark?`<b>???</b>너무 깜깜해서 잘 안 보인다.`:`<b>${h.name}</b>${h.tip}`;tp.hidden=false;
+ tp.style.left=Math.min(h.l,56)+"%";tp.style.top=Math.min(h.t+h.h+1,70)+"%";
+ clearTimeout(tp._t);tp._t=setTimeout(()=>tp.hidden=true,6000);
+ if(sc.look===id)setTimeout(()=>go(),1400);
+}
+function signZoom(){
+ const I=S.inst[3],open=S.found.plate;
+ const m=modal(`<h2 style="font-size:26px">이정표</h2><div class="signz"><svg viewBox="0 0 380 300" role="img" aria-label="세 갈래 이정표와 기둥 아래 번호판">
+  <rect x="148" y="40" width="22" height="250" fill="#7a4f2a"/>
+  <g font-family="Do Hyeon" font-size="22" fill="#fff">
+   <path d="M150 20h196l14 16-14 16h-196z" fill="#6b4423"/><text x="156" y="44">↑ 정상 전망대 0.6km</text>
+   <path d="M168 66H30L10 88l20 22h138z" fill="#6b4423"/><text x="34" y="96">← 마을회관 1.2km</text>
+   <path d="M150 124h186l20 22-20 22H150z" fill="#6b4423"/><text x="158" y="154">계곡 쉼터 0.8km →</text>
+  </g>
+  <rect x="104" y="190" width="110" height="64" rx="6" fill="#ffd400" stroke="#333" stroke-width="2"/>
+  <text x="159" y="208" text-anchor="middle" font-size="11" font-weight="800" fill="#333">국가지점번호</text>
+  <text x="159" y="232" text-anchor="middle" font-family="Do Hyeon" font-size="22" fill="#111">${esc(I.ko)}</text>
+  <text x="159" y="250" text-anchor="middle" font-family="Do Hyeon" font-size="18" fill="#111" letter-spacing="1">${I.num.slice(0,4)} ${I.num.slice(4)}</text>
+  <g id="branch" style="cursor:pointer;${open?"display:none":""}">
+   <path d="M60 180 C110 200 160 210 240 250" stroke="#5a3a22" stroke-width="7" fill="none"/>
+   ${[[100,192],[125,205],[150,214],[170,228],[195,236],[215,244],[140,200],[180,222],[120,214],[160,240]].map(([x,y])=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<ellipse rx="7" ry="11" fill="#f7b6c8" transform="rotate(${a}) translate(0 -8)"/>`).join("")}<circle r="4" fill="#e0607e"/></g>`).join("")}
+  </g>
+ </svg></div><p style="color:var(--mute);font-size:14px;margin:8px 0 0">${open?"번호판이 잘 보인다.":"기둥 아래쪽에 노란 무언가가 벚꽃 가지에 가려져 있다."}</p>`,[["닫기",null]]);
+ const br=m.querySelector("#branch");
+ if(br)br.onclick=()=>{SFX.whoosh();br.style.display="none";S.found.plate=1;save();m.querySelector("p").textContent="가지를 치웠더니 노란 번호판이 보인다!"};
+}
+
+function go(){const c0=SC[S.i].ch;S.i++;save();render();if(SC[S.i]&&SC[S.i].ch!==c0)sync()}
+function render(){
+ hud();
+ if(!S)return startScreen();
+ if(S.done)return resultScreen();
+ $("#screen").innerHTML="";$("#wrap").style.display="";
+ const sc=SC[S.i];setStage(sc);solved=false;
+ if(sc.rumble){SFX.rumble()}
+ if(sc.bell){SFX.bell()}
+ if(sc.whistle){SFX.whistle()}
+ if(sc.pz)return puzzle(sc.pz);
+ const pn=$("#panel"),c=CH[sc.ch];let h="";
+ if(sc.mode==="diary"){
+  if(sc.chapter)h+=`<div class="big">${c.name}</div>`;
+  h+=`<div class="date">${sc.date}</div><p class="dtext">${sc.text}</p>`;
+  if(sc.end)h+=`<p style="color:#7a6a55;font-size:15px">🎒 1년 동안 모은 가방: ${S.bag.map(esc).join(", ")}</p>`;
+ }else if(sc.call)h=`<div class="call"><div class="h">📞 119 통화 중</div></div>${sc.call.map(([w,l])=>`<div class="line"><div class="who2">${w==="119"?"119 상황실":"나"}</div>${esc(l)}</div>`).join("")}`;
+ else h=`<div class="who2">${sc.who||""}</div><p class="story" style="font-size:18px">${sc.text}</p>`;
+ pn.innerHTML=`<span class="ptag">${c.name} · ${c.place}</span>${h}${sc.btn?`<div class="actions"><button class="btn" id="nx">${sc.btn}</button></div>`:""}`;
+ if(sc.call)SFX.ring();
+ if(sc.whoosh){SFX.whoosh();shake()}
+ if(sc.look==="torch"){SFX.off()}
+ const nx=$("#nx");
+ if(nx)nx.onclick=()=>{SFX.tap();if(sc.gain&&!S.bag.includes(sc.gain))S.bag.push(sc.gain);if(sc.end)return finish();
+  const nsc=SC[S.i+1];if(nsc&&nsc.sms)return smsThen(nsc);go()};
+ pn.scrollTop=0;
+}
+function shake(){const st=$("#stage");st.classList.remove("shake");void st.offsetWidth;st.classList.add("shake")}
+function smsThen(nsc){
+ SFX.sms();const t=typeof nsc.sms==="function"?nsc.sms(S.inst):nsc.sms;
+ modal(`<div class="scr"><div style="text-align:center;font-weight:800;margin-bottom:10px">⚠ 안전안내문자</div><div class="alert"><div class="t">긴급 재난문자</div>${esc(t)}</div><p style="font-size:13px;color:#666;margin-top:10px">※ 게임 속 가상의 문자예요. 실제 재난 정보는 안전디딤돌 앱, 국민재난안전포털에서 확인해요.</p></div>`,[["확인",go]],"phone");
+}
+
+// ===== 퍼즐 =====
+function puzzle(no){
+ const p=P[no],I=S.inst[no],pn=$("#panel"),c=CH[SC[S.i].ch];
+ if(!S.pStart[no]){S.pStart[no]=Date.now();save()}
+ const story=typeof p.story==="function"?p.story(I):p.story;
+ let body="";
+ if(p.type==="multi"){ans=new Set();body=`<div class="opts">${I.ord.map(k=>`<button class="opt" data-k="${k}"><span class="bx">✓</span><span>${esc(p.items[k][0])}</span></button>`).join("")}</div>`}
+ if(["choice","map","spot"].includes(p.type)){ans=null;body=`<div class="opts" style="grid-template-columns:1fr">${I.ord.map((k,j)=>`<button class="opt" data-k="${k}"><span class="bx">${"ABCD"[j]}</span><span>${esc(p.opts[k][0])}</span></button>`).join("")}</div>`}
+ if(p.type==="order"){ans=[];body=`<div class="seq" id="seq"></div><div class="opts">${I.ord.map(k=>`<button class="opt" data-k="${k}"><span class="bx"></span><span>${esc(p.cards[k][0])}</span></button>`).join("")}</div>`}
+ if(p.type==="lock"){ans={ko:null};body=`<div class="who2">국가지점번호</div><div class="ko">${I.kos.map(k=>`<button data-ko="${esc(k)}">${esc(k)}</button>`).join("")}</div><input class="num" id="lk" inputmode="numeric" maxlength="8" placeholder="숫자 8자리" autocomplete="off" aria-label="숫자 8자리">`}
+ if(p.type==="num"){body=`<div style="display:flex;align-items:center"><input class="num" id="lk" inputmode="numeric" maxlength="2" style="max-width:140px" autocomplete="off" aria-label="희망 온도"><span class="unit">${p.unit}</span></div>`}
+ if(p.type==="grid")body=gridHTML(no);
+ pn.innerHTML=`<span class="ptag">문제 ${no} / ${TOTAL} · ${HINT_LABEL[p.type]}</span>
+  <h2 class="ptitle">${esc(p.title)}</h2><p class="story">${story}</p>${p.rule?`<div class="rule">${p.rule}</div>`:""}${body}
+  <div class="actions"><button class="btn" id="sub">${p.type==="lock"?"119에 알려 주기":"결정!"}</button><button class="ghost" id="hb" disabled>힌트</button><span id="hs" style="color:var(--mute);font-size:13px"></span></div>
+  <div class="msg" id="msg" role="status"></div><div id="hint"></div><div id="why"></div>`;
+ const os=[...pn.querySelectorAll(".opt")];
+ if(p.type==="multi")os.forEach(o=>o.onclick=()=>{SFX.tap();const k=+o.dataset.k;ans.has(k)?ans.delete(k):ans.add(k);o.classList.toggle("sel")});
+ else if(p.type==="order"){os.forEach(o=>o.onclick=()=>{SFX.tap();const k=+o.dataset.k,j=ans.indexOf(k);j>=0?ans.splice(j,1):ans.push(k);drawSeq(no)});drawSeq(no)}
+ else os.forEach(o=>o.onclick=()=>{SFX.tap();ans=+o.dataset.k;os.forEach(x=>x.classList.toggle("sel",x===o))});
+ pn.querySelectorAll("[data-ko]").forEach(b=>b.onclick=()=>{SFX.tap();ans.ko=b.dataset.ko;pn.querySelectorAll("[data-ko]").forEach(x=>x.classList.toggle("sel",x===b))});
+ const lk=$("#lk");if(lk){lk.oninput=()=>{lk.value=lk.value.replace(/\D/g,"").slice(0,+lk.maxLength)};lk.onkeydown=e=>{if(e.key==="Enter")submit(no)}}
+ if(p.type==="grid")wireGrid(no);
+ $("#sub").onclick=()=>submit(no);
+ $("#hb").onclick=()=>{SFX.tap();if(!S.hints[no]){S.hints[no]=1;save()}showHint(no)};
+ if(S.hints[no])showHint(no);
+ hintTick();pn.scrollTop=0;
+}
+function drawSeq(no){
+ const p=P[no],seq=$("#seq");
+ seq.innerHTML=ans.length?ans.map((k,i)=>`<div class="s"><b>${i+1}</b><span>${esc(p.cards[k][0])}</span></div>`).join(""):`<span style="color:var(--mute)">카드를 순서대로 누르세요. 다시 누르면 빠져요.</span>`;
+ document.querySelectorAll("#panel .opt").forEach(o=>{const j=ans.indexOf(+o.dataset.k);o.classList.toggle("sel",j>=0);o.querySelector(".bx").textContent=j>=0?j+1:""});
+}
+function gridHTML(no){
+ const G=GRIDS[no];path=[];
+ G.rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==="H"||ch==="S")path=[[x,y]]}));
+ return `<p class="gnote">${G.note}<br>출발 칸에서 옆 칸(위·아래·왼쪽·오른쪽)을 차례로 누르세요. 마지막 칸을 다시 누르면 지워져요.</p>
+  <div class="grid" style="grid-template-columns:repeat(${G.rows[0].length},minmax(0,1fr))">${G.rows.map((r,y)=>[...r].map((ch,x)=>{const [ic,lb,bg,wall]=G.T[ch];return `<button class="cell" data-x="${x}" data-y="${y}" style="background:${bg}" ${wall?"disabled":""} aria-label="${lb||"길"}">${ic}${lb?`<small>${lb}</small>`:""}</button>`}).join("")).join("")}</div>
+  <button class="ghost" id="clr" style="min-height:36px">길 지우기</button>`;
+}
+function wireGrid(no){
+ const draw=()=>document.querySelectorAll(".cell").forEach(c=>{const x=+c.dataset.x,y=+c.dataset.y,j=path.findIndex(([a,b])=>a===x&&b===y);c.classList.toggle("path",j>0);c.dataset.n=j>0?j:""});
+ document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{
+  if(solved)return;const x=+c.dataset.x,y=+c.dataset.y,[lx,ly]=path[path.length-1];
+  if(x===lx&&y===ly&&path.length>1){path.pop();SFX.tap();return draw()}
+  if(path.some(([a,b])=>a===x&&b===y))return msg("이미 지나간 칸이에요. 마지막 칸부터 지우세요.","bad");
+  if(Math.abs(x-lx)+Math.abs(y-ly)!==1)return msg("바로 옆 칸(위·아래·왼쪽·오른쪽)만 이어서 누를 수 있어요.","bad");
+  path.push([x,y]);SFX.tap();msg("");draw();
+ });
+ $("#clr").onclick=()=>{path=[path[0]];draw()};
+}
+function checkGrid(no){
+ const G=GRIDS[no],cells=path.slice(1).map(([x,y])=>G.rows[y][x]);
+ if(!cells.length)return [null,"길을 먼저 그려 주세요."];
+ const end=cells[cells.length-1];
+ if(!(end in G.goal))return [null,"도착 장소까지 길을 이어 주세요."];
+ if(G.goal[end]!==1)return [false,G.goal[end]];
+ const bad=cells.slice(0,-1).find(c=>G.bad[c]);
+ if(bad)return [false,G.bad[bad]];
+ return [true];
+}
+function curPz(){return S&&!S.done&&SC[S.i]&&SC[S.i].pz}
+function hintTick(){
+ const no=curPz(),hb=$("#hb"),hs=$("#hs");if(!no||!hb||solved)return;
+ if(S.hints[no]){hb.disabled=true;hs.textContent="";return}
+ const left=HINT_SEC[P[no].type]-(Date.now()-S.pStart[no])/1000;
+ if(left<=0){hb.disabled=false;hs.textContent="막혔다면 힌트를 봐도 괜찮아요"}else{hb.disabled=true;hs.textContent=`힌트 ${fmt(left)} 후`}
+}
+function showHint(no){$("#hint").innerHTML=`<div class="hintbox"><b>힌트</b> · ${esc(P[no].hint)}</div>`;$("#hb").disabled=true;$("#hs").textContent=""}
+function msg(t,c){const m=$("#msg");if(m){m.textContent=t;m.className="msg "+(c||"")}}
+
+function submit(no){
+ if(solved){SFX.tap();return go()}
+ const p=P[no],I=S.inst[no];let ok=false,fb="다시 생각해 보세요.";
+ if(p.type==="multi"){if(!ans.size)return msg("하나 이상 골라 주세요.","bad");ok=p.items.every((it,k)=>!!it[1]===ans.has(k));
+  const miss=p.items.filter((it,k)=>it[1]&&!ans.has(k)).length,extra=p.items.filter((it,k)=>!it[1]&&ans.has(k)).length;
+  fb=extra?"골라서는 안 되는 카드가 섞여 있어요.":`빠진 카드가 ${miss}장 있어요.`}
+ if(["choice","map","spot"].includes(p.type)){if(ans===null)return msg("하나를 골라 주세요.","bad");
+  ok=p.okOf?ans===p.okOf(I):!!p.opts[ans][1];if(!ok&&p.opts[ans][2])fb=p.opts[ans][2]}
+ if(p.type==="order"){if(ans.length!==p.k)return msg(`카드를 ${p.k}장 골라 주세요.`,"bad");let r=0;for(;r<p.k&&p.cards[ans[r]][1]===r+1;r++);ok=r===p.k;fb=r?`앞에서부터 ${r}장까지는 맞아요.`:"첫 번째 카드부터 다시 생각해 보세요."}
+ if(p.type==="lock"){const v=$("#lk").value;if(!ans.ko||v.length!==8)return msg("한글 2글자를 고르고 숫자 8자리를 입력해 주세요.","bad");
+  ok=ans.ko===I.ko&&v===I.num;fb="119: \"그 번호로는 위치가 안 잡혀요. 번호판을 다시 확인해 주세요.\""}
+ if(p.type==="num"){const v=$("#lk").value;if(!v)return msg("숫자를 입력해 주세요.","bad");ok=v===p.ans(I);fb="삑! 그 온도는 규칙에 맞지 않아요."}
+ if(p.type==="grid"){const [r,t]=checkGrid(no);if(r===null)return msg(t,"bad");ok=r;fb=t||fb}
+ if(ok){
+  solved=true;SFX.ok();msg("정답!","good");S.solved=(S.solved||0)+1;
+  if(p.gain)p.gain.forEach(g=>{if(!S.bag.includes(g))S.bag.push(g)});
+  $("#why").innerHTML=`<div class="why"><b>왜 그럴까?</b> ${esc(p.why)}</div>`;
+  $("#sub").textContent="다음으로 →";$("#hb").disabled=true;$("#hs").textContent="";
+  document.querySelectorAll("#panel .opt,#panel [data-ko],#lk").forEach(e=>e.disabled=true);
+  sync();
+  if(p.live){$("#red").style.opacity=0;$("#bg").classList.remove("quake");if(p.live==="smoke")FX={...FX,smoke:.7};ambSet(.4)}
+  save();
+ }else{
+  S.wrong[no]=(S.wrong[no]||0)+1;S.hp=Math.max(10,S.hp-10);save();hud();SFX.bad();
+  msg(`+${PEN}초 · 체력 -10 · ${fb}`,"bad");
+  const pe=$("#pen");pe.classList.remove("show");void pe.offsetWidth;pe.classList.add("show");
+  shake();
+ }
+}
+
+// ===== 시작 =====
+let pickN=null;
+function startScreen(){
+ $("#wrap").style.display="none";$("#panel").innerHTML="";
+ $("#screen").innerHTML=`<section class="hero"><div class="in">
+  <p class="ptag" style="background:#ffcc1f">재난 대비 훈련 · 개인전</p>
+  <h1>나의 1년, 재난 방탈출</h1>
+  <p>같은 동네, 같은 나. 계절이 바뀔 때마다 재난이 찾아와요.<br>단서를 찾고 올바르게 행동해서 1년을 무사히 살아남으세요.</p>
+  <div class="seasons">${CH.map(c=>`<div style="background:${c.c}"><b>${c.name}</b>${c.place}</div>`).join("")}</div>
+  <ul class="rules">
+   <li>틀리면 <b>+${PEN}초</b>, 체력도 줄어요. 천천히 생각하고 답하세요.</li>
+   <li>한 문제에 오래 막히면(1분 30초~3분) 힌트가 열려요. 힌트는 시간에 영향이 없어요.</li>
+   <li>힌트 없이 탈출하면 <b>노힌트 배지</b>!</li>
+   <li>화면 속 물건을 눌러 살펴볼 수 있어요. 🎒 가방 속 물건도 쓸 수 있어요.</li>
+  </ul>
+  <h2 style="font-size:26px">방 코드</h2>
+  <input id="room" class="num" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="칠판의 4자리" aria-label="방 코드" style="max-width:220px;margin:8px auto;display:block;text-transform:uppercase">
+  <p id="rmsg" style="min-height:22px;margin:0;font-weight:700"></p>
+  <h2 style="font-size:26px">내 번호를 고르세요</h2>
+  <div class="nums">${NUMS.map(n=>`<button data-n="${n}">${n}</button>`).join("")}</div>
+  <button class="btn" id="go" disabled>번호를 골라 주세요</button>
+  <p style="margin-top:14px"><button class="ghost" id="solo" style="font-size:14px">방 코드 없이 혼자 연습하기</button></p>
+ </div></section>`;
+ const rm=$("#room"),q=new URLSearchParams(location.search).get("room");
+ if(q)rm.value=q.toUpperCase().slice(0,4);
+ rm.oninput=()=>{rm.value=rm.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4);$("#rmsg").textContent=""};
+ document.querySelectorAll(".nums button").forEach(b=>b.onclick=()=>{pickN=+b.dataset.n;document.querySelectorAll(".nums button").forEach(x=>x.classList.toggle("sel",x===b));const g=$("#go");g.disabled=false;g.textContent=`${pickN}번으로 시작하기`});
+ const ask=room=>modal(`<h2 style="font-size:28px">${room?`방 ${room} · `:"연습 · "}${pickN}번이 맞나요?</h2><p>시작하면 번호를 바꿀 수 없고, 바로 시간이 흘러요.</p>`,[["다시 고르기",null],["시작!",()=>{newGame(pickN,room);SFX.ok();render()}]]);
+ $("#go").onclick=async()=>{ac();const room=rm.value,rmsg=$("#rmsg");
+  if(!ROOM_RE.test(room)){rmsg.style.color="var(--bad)";rmsg.textContent="칠판에 보이는 방 코드 4자리를 입력하세요.";rm.focus();return}
+  rmsg.style.color="var(--mute)";rmsg.textContent="방을 찾는 중…";
+  try{const r=await fetch(DB+"rooms/"+room+"/meta.json");const j=r.ok?await r.json():null;
+   if(!j){rmsg.style.color="var(--bad)";rmsg.textContent="그런 방이 없어요. 코드를 다시 확인하세요.";return}}
+  catch(e){rmsg.style.color="var(--bad)";rmsg.textContent="인터넷 연결을 확인하세요.";return}
+  rmsg.textContent="";ask(room)};
+ $("#solo").onclick=()=>{if(!pickN){$("#rmsg").style.color="var(--bad)";$("#rmsg").textContent="먼저 아래에서 번호를 골라 주세요.";return}ac();ask("")};
+}
+
+// ===== 결과 =====
+function finish(){
+ const raw=Math.round((Date.now()-S.start)/1000),w=totalWrong(),h=Object.keys(S.hints).length;
+ const ids=[];Object.entries(S.wrong).forEach(([i,c])=>{for(let j=0;j<c;j++)ids.push(+i)});
+ const body=[S.n,raw,w,h,ids.length?ids.join("-"):"0"].join(".");
+ S.done={raw,w,h,total:raw+w*PEN,code:body+"."+chk(body)};S.solved=TOTAL;save();ambSet(0);SFX.ok();render();sync();
+}
+function resultScreen(){
+ const d=S.done;$("#wrap").style.display="none";$("#panel").innerHTML="";FX={};
+ document.documentElement.style.setProperty("--cc","#ffcc1f");
+ const wp=Object.keys(S.wrong).map(Number).sort((a,b)=>a-b);
+ const link=FORM_URL?FORM_URL.replace("__CODE__",encodeURIComponent(d.code)):"";
+ $("#screen").innerHTML=`<div class="res"><div class="card">
+  <span class="ptag">${S.n}번 · 1년 탈출 성공</span>
+  <h2 style="font-size:40px;margin:10px 0">1년을 무사히 보냈어요!</h2>
+  ${d.h===0?`<p style="font-size:20px;font-weight:800;color:var(--warn)">🏅 노힌트 배지 획득</p>`:""}
+  <div class="stat"><div>최종 기록<b>${fmt(d.total)}</b></div><div>오답<b>${d.w}번</b></div><div>남은 체력<b>${Math.round(S.hp)}</b></div></div>
+  <p style="color:var(--mute);margin:0">최종 기록 = 걸린 시간 ${fmt(d.raw)} + 오답 ${d.w}번 × ${PEN}초 · 힌트 ${d.h}번</p>
+  <h3 style="font-size:22px;margin-top:16px">내 결과 코드</h3>
+  <div class="code">${esc(d.code)}</div>
+  <div class="actions">${link?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(link)}" target="_blank" rel="noopener">결과 제출하기 →</a>`:(S.room?`<span style="font-weight:800" id="sent">${S.pending?"칠판으로 보내는 중…":"✅ 칠판 순위판에 자동으로 올라갔어요!"}</span>`:`<span style="font-weight:800">연습 모드예요. 기록은 이 기기에만 남아요.</span>`)}<button class="ghost" id="cp">코드 복사</button></div>
+  ${link?`<p style="color:var(--mute);font-size:14px">설문이 열리면 코드가 이미 들어가 있어요. [제출]만 누르면 돼요.</p>`:""}
+  ${wp.length?`<h3 style="font-size:22px;margin-top:20px">다시 보는 내가 틀린 문제</h3><ul>${wp.map(n=>`<li style="margin:8px 0"><b>${n}. ${esc(P[n].title)}</b> (${S.wrong[n]}번)<br><span style="color:#cfdbe4">${esc(P[n].why)}</span></li>`).join("")}</ul>`:`<p style="margin-top:16px;font-weight:800">한 번도 틀리지 않았어요!</p>`}
+ </div></div>`;
+ $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(d.code);$("#cp").textContent="복사됨!"}catch(e){$("#cp").textContent="길게 눌러 복사하세요"}};
+}
+
+// 선생님용 초기화: 아래 문구 5번 연속 누르기
+let tc=0,tt=0;$("#tch").onclick=()=>{const now=Date.now();tc=now-tt<1500?tc+1:1;tt=now;if(tc>=5){tc=0;modal(`<h2 style="font-size:26px">선생님용 초기화</h2><p>이 기기의 기록을 지우고 처음 화면으로 돌아갈까요?</p>`,[["취소",null],["초기화",()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){};ambSet(0);render()}]])}};
+
+const H=window.claude?.hot;
+H?.snapshot?.(()=>S||{});
+S=load();
+if(H?.ready)H.ready(d=>{if(!S&&d&&d.n)S=d;render()});else render();
+}
+</script>
+</body>
+</html>

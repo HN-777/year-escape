@@ -1,0 +1,30 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
+        "meta": {
+          ".write": "!data.exists() && $room.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
+          ".validate": "newData.hasChildren(['created']) && newData.child('created').val() == now",
+          "created": { ".validate": true },
+          "$other": { ".validate": false }
+        },
+        "p": {
+          "$n": {
+            ".write": "newData.exists() && root.child('rooms/' + $room + '/meta').exists() && $n.matches(/^([1-9]|[12][0-9]|30)$/)",
+            ".validate": "newData.hasChildren(['s', 't', 'at']) && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
+            "s": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 23" },
+            "t": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000" },
+            "w": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000" },
+            "h": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 23" },
+            "ch": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4" },
+            "done": { ".validate": "newData.isBoolean()" },
+            "code": { ".validate": "newData.isString() && newData.val().length < 160" },
+            "at": { ".validate": "newData.val() == now" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}
