@@ -93,6 +93,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-o
 .bigb button.hold{background:var(--warn);color:#1b1408}
 .meter{height:18px;border-radius:9px;background:#0c1720;overflow:hidden;margin:8px 0}
 .meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.fold{position:absolute;top:8px;right:10px;min-height:34px;padding:2px 12px;font-size:14px;font-weight:800;background:#0c1720;border:2px solid var(--line);color:var(--ink);z-index:2}
+#panel.folded{width:auto!important;padding:10px 120px 10px 14px;overflow:hidden}
+#panel.folded>*:not(.fold):not(.ptag){display:none!important}
+@media (max-aspect-ratio:5/4){.fold{display:none}}
+.feet{display:flex;gap:28px;justify-content:center;margin:10px 0}
+.feet button{width:110px;height:150px;background:transparent;border:0;padding:0;border-radius:40px;transition:transform .1s,filter .2s;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) brightness(.7)}
+.feet button.next{filter:drop-shadow(0 0 14px rgba(255,204,31,.9)) brightness(1.05);animation:glow 1s infinite}
+.feet button:active{transform:scale(.92)}
+.feet svg{width:100%;height:100%}
+@keyframes glow{50%{filter:drop-shadow(0 0 4px rgba(255,204,31,.4)) brightness(.9)}}
 .cdown{font-family:"Do Hyeon";font-size:64px;color:var(--bad);line-height:1}
 #tip{position:absolute;max-width:40%;background:#fff;color:#1a1a1a;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:6}
 #tip[hidden]{display:none}
@@ -711,6 +721,7 @@ function render(){
  }else if(sc.call)h=`<div class="call"><div class="h">📞 119 통화 중</div></div>${sc.call.map(([w,l])=>`<div class="line"><div class="who2">${w==="119"?"119 상황실":"나"}</div>${esc(l)}</div>`).join("")}`;
  else h=`<div class="who2">${sc.who||""}</div><p class="story" style="font-size:18px">${sc.text}</p>`;
  pn.innerHTML=`<span class="ptag">${c.name} · ${c.place}</span>${h}${sc.btn?`<div class="actions"><button class="btn" id="nx">${sc.btn}</button></div>`:""}`;
+ addFold();
  if(sc.call)SFX.ring();
  if(sc.whoosh){SFX.whoosh();shake()}
  if(sc.look==="torch"){SFX.off()}
@@ -746,6 +757,7 @@ function puzzle(no){
   <h2 class="ptitle">${esc(p.title)}</h2><p class="story">${story}</p>${p.rule?`<div class="rule">${p.rule}</div>`:""}${body}
   <div class="actions"><button class="btn" id="sub">${p.type==="lock"?"119에 알려 주기":p.type==="pack"?"출발!":p.type==="valve"?"잠갔다!":"결정!"}</button><button class="ghost" id="hb" disabled>힌트</button><span id="hs" style="color:var(--mute);font-size:13px"></span></div>
   <div class="msg" id="msg" role="status"></div><div id="hint"></div><div id="why"></div>`;
+ addFold();
  const os=[...pn.querySelectorAll(".opt")];
  if(p.type==="multi")os.forEach(o=>o.onclick=()=>{SFX.tap();const k=+o.dataset.k;ans.has(k)?ans.delete(k):ans.add(k);o.classList.toggle("sel");$("#cntSel").textContent=ans.size});
  else if(p.type==="order"){os.forEach(o=>o.onclick=()=>{SFX.tap();const k=+o.dataset.k,j=ans.indexOf(k);j>=0?ans.splice(j,1):ans.push(k);drawSeq(no)});drawSeq(no)}
@@ -875,7 +887,8 @@ function drawRoom(no){
 
 // ===== 점수 없는 행동 단계 =====
 let actState={};
-function actPanel(title,html){const c=CH[SC[S.i].ch];$("#panel").innerHTML=`<span class="ptag">${c.name} · ${c.place}</span><h2 class="ptitle">${title}</h2>${html}<div class="msg" id="msg" role="status"></div>`}
+function addFold(){const pn=$("#panel");pn.classList.remove("folded");if($("#stage").classList.contains("diary"))return;const b=document.createElement("button");b.className="fold";b.id="fold";b.textContent="◀ 접기";b.setAttribute("aria-expanded","true");b.onclick=()=>{const f=pn.classList.toggle("folded");b.textContent=f?"▶ 펼치기":"◀ 접기";b.setAttribute("aria-expanded",String(!f));SFX.tap()};pn.prepend(b)}
+function actPanel(title,html){const c=CH[SC[S.i].ch];$("#panel").innerHTML=`<span class="ptag">${c.name} · ${c.place}</span><h2 class="ptitle">${title}</h2>${html}<div class="msg" id="msg" role="status"></div>`;addFold()}
 function actDone(text){if(advancing)return;clearInterval(actState.t);actState={};SFX.ok();msg(text,"good");goOnce(1300)}
 function hurt(n){S.hp=Math.max(10,S.hp-n);save();hud();SFX.bad();shake()}
 function action(a){
@@ -890,11 +903,11 @@ function action(a){
  }
  if(a==="climb"){
   let st=0,last="",w=12;
-  actPanel("계단을 뛰어올라라!",`<p class="story">흙탕물이 계단을 따라 올라와요! <b>왼발·오른발</b>을 번갈아 눌러 위층까지 올라가세요. 같은 발을 두 번 누르면 휘청해요.</p><div class="meter"><i id="mt"></i></div><p class="gnote" id="stp">0 / 20계단</p><div class="bigb"><button data-f="L">왼발</button><button data-f="R">오른발</button></div>`);
+  actPanel("계단을 뛰어올라라!",`<p class="story">흙탕물이 계단을 따라 올라와요! <b>왼발·오른발 발자국</b>을 번갈아 눌러 위층까지 올라가세요. 같은 발을 두 번 누르면 휘청해요.</p><div class="meter"><i id="mt"></i></div><p class="gnote" id="stp">0 / 20계단</p><div class="feet"><button data-f="L" class="next" aria-label="왼발"><svg viewBox="0 0 100 140" aria-hidden="true"><g fill="#ffd9a8" stroke="#7a4a1c" stroke-width="3" transform="translate(100 0) scale(-1 1)"><path d="M50 52c18 0 26 18 24 40s-10 42-26 42-22-16-22-38 6-44 24-44z"/><ellipse cx="30" cy="34" rx="8" ry="10"/><ellipse cx="44" cy="24" rx="7" ry="9"/><ellipse cx="58" cy="22" rx="6" ry="8"/><ellipse cx="70" cy="27" rx="5" ry="7"/><ellipse cx="79" cy="36" rx="4.5" ry="6"/></g></svg></button><button data-f="R" class="next" aria-label="오른발"><svg viewBox="0 0 100 140" aria-hidden="true"><g fill="#ffd9a8" stroke="#7a4a1c" stroke-width="3" transform=""><path d="M50 52c18 0 26 18 24 40s-10 42-26 42-22-16-22-38 6-44 24-44z"/><ellipse cx="30" cy="34" rx="8" ry="10"/><ellipse cx="44" cy="24" rx="7" ry="9"/><ellipse cx="58" cy="22" rx="6" ry="8"/><ellipse cx="70" cy="27" rx="5" ry="7"/><ellipse cx="79" cy="36" rx="4.5" ry="6"/></g></svg></button></div>`);
   const draw=()=>{$("#mt").style.width=st/20*100+"%";$("#stp").textContent=`${st} / 20계단`;S.water=w;$("#water").style.height=w+"%";$("#bg").style.transform=`scale(${1+st*.012})`;$("#bg").style.transformOrigin="50% 30%"};
   document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{if(!actState.on)return;const f=b.dataset.f;
    if(f===last){msg("휘청! 발을 번갈아 눌러야 해요.","bad");shake();return}
-   last=f;st++;w=Math.max(8,w-1.2);SFX.tap();msg("");draw();if(st>=20)actDone("위층에 도착했어요!")});
+   last=f;document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("next",x.dataset.f!==f));st++;w=Math.max(8,w-1.2);SFX.tap();msg("");draw();if(st>=20)actDone("위층에 도착했어요!")});
   actState={on:1,t:setInterval(()=>{w+=1.6;if(w>=50){hurt(10);msg("물이 무릎까지 찼어요! 난간을 잡고 다시!","bad");w=22;st=Math.max(0,st-6)}draw()},500)};draw();
  }
  if(a==="faucet"){
