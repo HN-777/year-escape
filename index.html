@@ -149,6 +149,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-o
 .opt .bx{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--mute);display:grid;place-items:center;font-weight:800;font-size:14px}
 .opt.sel{border-color:var(--warn);background:#2a3a24}
 #stage.diary~#panel .opt.sel{background:#fff3c4;border-color:#e0a800}
+#stage.diary~#panel .seq{border-color:#cbbfa8}
+#stage.diary~#panel .seq .s{background:#fff3c4;color:#2b2520}
+#stage.diary~#panel .seq .s b{color:#c0392b}
 .opt.sel .bx{background:var(--warn);border-color:var(--warn);color:#1b1408}
 .seq{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;padding:10px;border:2px dashed var(--line);border-radius:12px;min-height:50px;font-size:14px}
 .seq .s{display:flex;gap:8px;align-items:center;background:#1d3647;border-radius:10px;padding:6px 10px}
@@ -270,7 +273,7 @@ footer{text-align:center;color:#5d6b75;font-size:13px;padding:14px}
 .oxcard .em{font-size:54px;line-height:1.1}
 .oxcard .t{font-family:"Do Hyeon";font-size:clamp(22px,2.4vw,30px);line-height:1.25}
 .oxb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.oxb button{min-height:64px;font-family:"Do Hyeon";font-size:26px;color:#fff;border:0}
+.oxb button{min-height:70px;font-size:40px;line-height:1;color:#fff;border:0}
 .oxb .o{background:#1f8f5a}.oxb .x{background:#c0392b}
 .oxdone{font-family:"Do Hyeon";font-size:26px;color:var(--good);text-align:center;padding:16px;border:2px dashed var(--good);border-radius:16px}
 /* 쓰기 */
@@ -455,7 +458,7 @@ const P={
    hint:"바람자루 꼬리는 바람이 '불어 가는' 쪽. 교과서: 불길을 등지고 바람이 '불어오는' 방향으로!",
    why:"산불은 바람이 불어 가는 쪽으로 번져요. 불길을 등지고 바람이 불어오는 방향으로, 산불보다 낮은 곳으로 대피해요."},
  5:{type:"ox",live:"smoke",title:"연기가 몰려와요!",
-   story:"연기 속을 지나가야 해요. 체력이 줄고 있어요! 카드마다 <b>⭕ 해요 / ❌ 안 돼요</b>를 누르세요.",
+   story:"연기 속을 지나가야 해요. 체력이 줄고 있어요! 카드마다 <b>⭕ / ❌</b>를 누르세요.",
    cards:[["자세를 낮추고 이동한다",1,"🧎"],["정상 쪽으로 뛰어 올라간다",0,"⛰️","불은 위로 번져요!"],["가족과 손잡고 함께 움직인다",1,"🤝"],["답답해서 손수건을 뗀다",0,"😮‍💨","연기를 그대로 마시게 돼요!"],["정한 길로 계속 내려간다",1,"⬇️"],["무서워서 쉼터로 돌아가 숨는다",0,"🛖","불길 쪽으로 돌아가는 거예요!"]],
    hint:"연기는 위로 올라가. 정한 대피 방향은 바꾸지 마.",
    why:"연기 속에서는 코와 입을 막고 자세를 낮춰요. 일행과 함께 정한 방향으로 계속 대피해요."},
@@ -471,10 +474,10 @@ const P={
    why:"집에 오면 손과 몸, 특히 눈·코·입을 씻어요. 황사 때는 창문을 닫고, 보건용 마스크는 한 번 쓰고 버려요."},
  // ---------- 여름 ----------
  8:{type:"remote",title:"에어컨 리모컨",unit:"℃",
-   gen:()=>({t:R(30,33),h:R(60,85),hr:R(1,4)}),okT:(I,v)=>v>=Math.max(26,I.t-5)&&v<=28,
-   story:I=>`바깥 기온 <b>${I.t}℃</b> · 습도 ${I.h}% · 오후 ${I.hr}시. ▲▼로 <b>희망 온도</b>를 맞추세요.`,
-   hint:"교과서: '실내외 온도 차를 ○℃ 내외로' + 리모컨 스티커. 둘 다 지켜!",
-   why:"실내외 온도 차는 5℃ 안팎, 여름철 실내 온도는 26~28℃가 좋아요. 차이가 크면 냉방병이 생겨요."},
+   gen:()=>({t:R(31,33),h:R(60,85),hr:R(1,4)}),okT:(I,v)=>v===I.t-5,
+   story:I=>`바깥 기온 <b>${I.t}℃</b> · 습도 ${I.h}% · 오후 ${I.hr}시. 냉방병에 안 걸리는 <b>가장 시원한 온도</b>로 맞추세요.`,
+   hint:"교과서 무더위 말풍선: '실내외 온도 차를 ○℃ 내외로 유지합니다.' 습도와 시각은 함정이야.",
+   why:"실내외 온도 차가 5℃보다 커지면 몸이 적응하지 못해 냉방병이 생기기 쉬워요. 그래서 여름철 실내 온도는 보통 26~28℃가 알맞아요."},
  9:{type:"text",title:"마트는 언제 갈까?",
    story:"엄마: \"폭염경보래. 마트에 가야 하는데…\" 하루 중 가장 더운 시간이 끝나야 나갈 수 있어요. <b>오후 몇 시가 지나야 할까요?</b>",
    pre:"오후",post:"시",num:1,answers:["5"],
@@ -497,11 +500,11 @@ const P={
    opts:[["\"안 돼요! 차보다 사람이 먼저예요!\"",1,"","🙅"],["\"빨리 다녀오세요!\"",0,"지하주차장은 몇 분 만에 천장까지 물이 차요!","👋"],["\"저도 같이 갈게요!\"",0,"두 사람 모두 위험해져요!","🏃"],["\"엘리베이터 타면 금방이에요!\"",0,"침수 중 엘리베이터는 더 위험해요!","🛗"]],
    hint:"교과서 마지막 그림: '낮은 지대에 ○○○○ 않습니다.'",
    why:"물이 차는 지하주차장·지하차도 같은 낮은 지대에는 들어가지 않아요."},
- 13:{type:"order",k:4,title:"친구가 쓰러졌어요!",
-   story:"폭염 속에서 친구가 어지럽다며 주저앉았어요. 말은 할 수 있어요. <b>도와줄 순서대로 4장</b>을 누르세요.",
-   cards:[["그늘·시원한 곳으로 옮긴다",1,"🌳"],["어른께 알리고 119에 신고한다",2,"📞"],["옷을 느슨하게, 물수건으로 식힌다",3,"💧"],["의식이 있으면 물을 조금씩 준다",4,"🥤"],["따뜻한 차를 마시게 한다",0,"🍵"],["햇볕 아래 눕혀 쉬게 한다",0,"☀️"]],
-   hint:"먼저 더위에서 벗어나게 하고, 알리고, 식히고, 마지막에 물!",
-   why:"더위로 쓰러진 사람은 시원한 곳으로 옮기고, 알리고, 몸을 식혀요. 의식이 없으면 물을 먹이지 않아요(숨이 막힐 수 있어요)."},
+ 13:{type:"pchoice",title:"친구가 쓰러졌어요!",
+   story:"폭염 속에서 친구가 어지럽다며 주저앉았어요. 말은 할 수 있어요. <b>가장 먼저</b> 할 일은?",
+   opts:[["그늘·시원한 곳으로 옮긴다",1,"","🌳"],["따뜻한 차를 마시게 한다",0,"몸을 데우면 더 위험해요!","🍵"],["햇볕 아래 눕혀 쉬게 한다",0,"햇볕 아래에선 몸이 계속 뜨거워져요!","☀️"],["괜찮다니 혼자 쉬게 둔다",0,"더위 먹은 사람을 혼자 두면 위험해요!","🙈"]],
+   hint:"더위로 쓰러졌다면, 먼저 더위에서 벗어나야겠지?",
+   why:"더위로 쓰러진 사람은 먼저 시원한 곳으로 옮겨요. 그리고 어른께 알리고(상태가 나쁘면 119), 옷을 느슨하게 해 물수건으로 몸을 식혀요. 의식이 있을 때만 물을 조금씩 줘요. 의식이 없으면 숨이 막힐 수 있어요."},
  // ---------- 겨울 ----------
  14:{type:"text",title:"어떤 특보일까?",
    gen:()=>{const k=pick(["주의","경보","산지"]),cm=k==="주의"?R(6,18):R(21,28);return {k,cm,place:k==="산지"?pick(["대관령","진부령","미시령"])+"(산지)":pick(["우리 동네","아산","천안"])+"(평지)"}},
@@ -849,7 +852,8 @@ function render(){
  if(sc.pz)return puzzle(sc.pz);
  if(sc.act)return action(sc.act);
  const pn=$("#panel"),c=CH[sc.ch];let h="";
- if(sc.mode==="diary"){
+ if(sc.call)h=`<div class="call"><div class="h">📞 119 통화 중</div></div>${sc.call.map(([w,l])=>`<div class="line"><div class="who2">${w==="119"?"119 상황실":"나"}</div>${esc(l)}</div>`).join("")}`;
+ else if(sc.mode==="diary"){
   if(sc.chapter)h+=`<div class="big">${c.name}</div>`;
   h+=`<div class="date">${sc.date}</div><p class="dtext">${sc.text}</p>`;
   if(sc.end)h+=`<p style="color:#7a6a55;font-size:15px">🎒 1년 동안 모은 가방: ${S.bag.map(k=>esc(ITEMS[k][0])).join(", ")}</p>`;
@@ -899,7 +903,7 @@ function puzzle(no){
  if(p.type==="lock"){ans={ko:null};body=`<div class="who2">국가지점번호</div><div class="ko">${I.kos.map(k=>`<button data-ko="${esc(k)}">${esc(k)}</button>`).join("")}</div><input class="num" id="lk" inputmode="numeric" maxlength="8" placeholder="숫자 8자리" autocomplete="off" aria-label="숫자 8자리">`}
  if(p.type==="grid")body=mapHTML(no);
  if(p.type==="pack"){ans=new Set();body=`<p class="gnote" style="font-size:15px;font-weight:700">넣을 물건 <b>${p.items.filter(x=>x[1]).length}개</b> · 가방 속 <b id="cntSel">0</b>개</p><div class="seq" id="seq"></div>`}
- if(p.type==="remote"){ans=18;body=`<div class="remote"><div style="background:#fff7c2;border:1px dashed #c9a400;border-radius:8px;font-size:12px;font-weight:800;text-align:center;padding:3px;margin-bottom:8px;color:#5a4a00">여름철 권장 실내 온도 26~28℃</div><div class="lcd" id="lcd">18℃</div><div style="display:flex;gap:8px"><button id="up" aria-label="온도 올리기">▲</button><button id="dn" aria-label="온도 내리기">▼</button></div></div>`}
+ if(p.type==="remote"){ans=18;body=`<div class="remote"><div class="lcd" id="lcd">18℃</div><div style="display:flex;gap:8px"><button id="up" aria-label="온도 올리기">▲</button><button id="dn" aria-label="온도 내리기">▼</button></div></div>`}
  if(p.type==="door"){ans=null;body=`<p class="gnote" style="font-size:15px;font-weight:700">고른 곳: <b id="pick">(아직 없음)</b></p>`}
  if(p.type==="room"){ans=new Set();body=`<p class="gnote" style="font-size:15px;font-weight:700">쓸 물건 <b>${Object.values(p.acts).filter(x=>x[1]).length}개</b>를 고르세요 · 지금 <b id="cntSel">0</b>개</p><div class="seq" id="seq"></div>`}
  if(p.type==="valve"){ans=0;body=`<svg viewBox="0 0 300 140" style="width:100%;max-width:360px;background:#e9e1cf;border-radius:14px" role="img" aria-label="가스관과 밸브 손잡이"><rect x="0" y="62" width="300" height="18" fill="#e3b52c"/><rect x="128" y="52" width="44" height="38" rx="6" fill="#c9a028"/><g id="lever" style="cursor:pointer;transition:transform .35s;transform-origin:150px 71px"><rect x="96" y="63" width="108" height="16" rx="8" fill="#d33b2f"/><circle cx="150" cy="71" r="10" fill="#8a2018"/></g></svg><div class="actions"><button class="ghost" id="rot">↻ 손잡이 돌리기</button><span class="gnote" id="ang">지금: 가스관과 나란함</span></div>`}
@@ -944,7 +948,7 @@ function drawOX(no){
  const [t,ok,em]=p.cards[I.ord[ans]];
  box.innerHTML=`<div class="oxp">${p.cards.map((c,i)=>`<i class="${i<ans?"d":i===ans?"n":""}"></i>`).join("")}<span>${ans+1} / ${p.cards.length}</span></div>
   <div class="oxcard"><div class="em" aria-hidden="true">${em}</div><div class="t">${esc(t)}</div></div>
-  <div class="oxb"><button class="o" data-ox="1">⭕ 해요</button><button class="x" data-ox="0">❌ 안 돼요</button></div>`;
+  <div class="oxb"><button class="o" data-ox="1" aria-label="O, 해요">⭕</button><button class="x" data-ox="0" aria-label="X, 안 돼요">❌</button></div>`;
  box.querySelectorAll("[data-ox]").forEach(b=>b.onclick=()=>{if(solved)return;
   const c=p.cards[I.ord[ans]],pickO=b.dataset.ox==="1";
   if(pickO===!!c[1]){ans++;if(ans>=p.cards.length)return solveOk(no);SFX.tap();msg(pickO?"⭕ 맞아요!":"❌ 맞아요, 하면 안 돼요!","good");drawOX(no)}
@@ -997,7 +1001,7 @@ function submit(no){
  if(p.type==="pack"){if(!ans.size)return msg("가방에 물건을 넣어 주세요.","bad");ok=p.items.every((it,k)=>!!it[1]===ans.has(k));
   const miss=p.items.filter((it,k)=>it[1]&&!ans.has(k)).length,extra=p.items.filter((it,k)=>!it[1]&&ans.has(k)).length;
   fb=extra?"가방에 넣으면 안 되는 물건이 들어 있어요.":`빠진 물건이 ${miss}개 있어요.`}
- if(p.type==="remote"){ok=p.okT(I,ans);fb=ans>28?`삑! ${ans}℃는 권장 온도보다 더워요.`:I.t-ans>5?`삑! 바깥과 ${I.t-ans}℃나 차이 나요. 냉방병 위험!`:`삑! ${ans}℃는 권장 실내 온도(26~28℃)보다 추워요.`}
+ if(p.type==="remote"){ok=p.okT(I,ans);fb=I.t-ans>5?`삑! 바깥과 ${I.t-ans}℃나 차이 나요. 냉방병 위험!`:`더 시원하게 해도 괜찮아요. 바깥(${I.t}℃)과 몇 ℃까지 차이 나도 될까요?`}
  if(p.type==="door"){if(!ans)return msg("화면에서 대피할 곳을 먼저 눌러 주세요.","bad");const k=p.doors[ans];ok=!!p.opts[k][1];if(!ok)fb=p.opts[k][2]}
  if(p.type==="room"){if(!ans.size)return msg("화면에서 쓸 물건을 눌러 주세요.","bad");ok=Object.entries(p.acts).every(([id,a])=>!!a[1]===ans.has(id));
   const bad=[...ans].find(id=>!p.acts[id][1]);fb=bad?`"${p.acts[bad][0]}"는 위험해요!`:`빠진 물건이 ${Object.entries(p.acts).filter(([id,a])=>a[1]&&!ans.has(id)).length}개 있어요.`}
