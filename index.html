@@ -231,12 +231,13 @@ footer{text-align:center;color:#5d6b75;font-size:13px;padding:14px}
 #sbag.hot{transform:scale(1.18);filter:drop-shadow(0 0 18px rgba(255,204,31,.95))}
 #sbag.got{animation:got .5s}
 @keyframes got{30%{transform:scale(1.2) rotate(-6deg)}60%{transform:scale(.95) rotate(4deg)}}
-#bagov{position:absolute;right:12%;bottom:1.5%;max-width:62%;overflow-x:auto;z-index:8;background:#fffaf0;color:#2b2520;border:3px solid #e07a2f;border-radius:18px;padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#bagov{position:absolute;right:12%;bottom:1.5%;max-width:62%;max-height:94%;overflow-y:auto;z-index:8;background:#fffaf0;color:#2b2520;border:3px solid #e07a2f;border-radius:18px;padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 #bagov[hidden]{display:none}
 #bagov .bh{display:flex;align-items:center;justify-content:space-between}
 #bagov .bh b{font-family:"Do Hyeon";font-size:20px;font-weight:400}
 #bagov .bx2{min-height:32px;width:32px;background:#eee3cf;color:#2b2520;font-weight:800}
-.bagg{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(58px,6.6vw,92px);gap:6px;margin:4px 0}
+.bagg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.bagg .bt{width:clamp(58px,6.6vw,92px)}
 .bagg .bt{background:#fff;border:2px solid #e8dcc4;border-radius:12px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:none;color:#2b2520;font-size:12px;font-weight:800;line-height:1.1}
 .bagg .bt img{width:100%;aspect-ratio:1;object-fit:contain;pointer-events:none}
 #bagov .bn{margin:0;font-size:13px;color:#7a6a55;font-weight:700}
@@ -297,7 +298,7 @@ footer{text-align:center;color:#5d6b75;font-size:13px;padding:14px}
 #stage.diary~#panel .pad button{background:#fff;border-color:#cbbfa8;color:#2b2520}
 #stage.diary~#panel .pscreen{color:#fff}
 #stage.diary~#panel .oxp span{color:#7a6a55}
-@media (max-aspect-ratio:5/4){#bagov{max-width:86%;right:12%}}
+@media (max-aspect-ratio:5/4){#bagov{position:fixed;left:8px;right:8px;bottom:8px;max-width:none;max-height:62dvh;z-index:30}.bagg{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}.bagg .bt{width:auto}}
 </style>
 <div id="screen"></div>
 <footer><span id="tch">재난 대비 훈련 · 6학년 체육 안전 활동</span></footer>
@@ -1166,7 +1167,7 @@ function action(a){
   actPanel("깜깜한 밤",`<p class="story">밤 9시, '툭'! 정전이다. 너무 깜깜해서 아무것도 안 보여요. <b>불을 밝힐 게 없을까?</b></p>`);
   const t=$("#usetgt");t.className="tg-all";t.innerHTML="";t.hidden=false;
   useMode={good:["torch"],target:()=>t,onOk:()=>{S.torch=1;save();const d=$("#dark");d.style.setProperty("--tx","50%");d.style.setProperty("--ty","55%");d.classList.add("torch");$("#sbag").classList.remove("dim");t.hidden=true;actDone("🔦 손전등을 켰어요! 화면을 누른 채 움직이면 빛이 따라와요.")},
-   onBad:k=>{msg(`${ro(ITEMS[k][0])}는 불을 밝힐 수 없어요.`,"bad");SFX.bad()}};
+   onBad:k=>{msg(k==="phone"?"휴대폰 플래시는 배터리를 빨리 닳게 해요. 정전 땐 연락하려고 아껴 둬야 해요. 다른 걸 찾아봐요!":`${ro(ITEMS[k][0])}는 불을 밝힐 수 없어요.`,"bad");SFX.bad()}};
  }
  if(a==="dial"){
   actPanel("119에 전화 걸기",`<p class="story">직접 번호를 눌러 신고하세요.</p><div class="pscreen" id="pscr"></div><div class="pad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"📞"].map(k=>`<button data-d="${k}" aria-label="${k==="⌫"?"지우기":k==="📞"?"통화":k}">${k}</button>`).join("")}</div>`);
