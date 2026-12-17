@@ -369,10 +369,10 @@ const P={
    why:"집에 돌아오면 손과 몸, 특히 눈·코·입을 깨끗이 씻어요. 황사 때는 창문을 닫아요. 보건용 마스크는 한 번 쓰고 버리는 제품이에요. 빨면 먼지를 거르는 기능이 떨어져요."},
  // ---------- 여름 ----------
  8:{type:"remote",title:"에어컨 리모컨",unit:"℃",
-   gen:()=>({t:R(31,35),h:R(60,85),hr:R(1,4)}),ans:I=>String(I.t-5),
+   gen:()=>({t:R(30,33),h:R(60,85),hr:R(1,4)}),okT:(I,v)=>v>=Math.max(26,I.t-5)&&v<=28,
    story:I=>`바깥 기온 <b>${I.t}℃</b> · 습도 ${I.h}% · 오후 ${I.hr}시. 리모컨의 ▲▼를 눌러 <b>희망 온도</b>를 맞추세요. 너무 시원하게 하면 냉방병에 걸려요.`,
-   hint:"교과서 무더위 그림 말풍선: '실내외 온도 차를 ○℃ 내외로'. 습도와 시각은 함정이야.",
-   why:"실내외 온도 차가 너무 크면 냉방병이 생기기 쉬워요. 실내외 온도 차를 5℃ 내외로 맞춰요."},
+   hint:"단서는 두 개야. 교과서 말풍선 '실내외 온도 차를 ○℃ 내외로', 그리고 리모컨에 붙은 스티커. 둘 다 지키는 온도를 찾아봐. 습도와 시각은 함정이야.",
+   why:"실내외 온도 차가 5℃ 넘게 벌어지면 몸이 적응하지 못해 냉방병이 생기기 쉬워요. 그래서 차이는 5℃ 안팎으로, 여름철 실내 온도는 26~28℃ 정도로 맞추는 게 좋아요."},
  9:{type:"choice",title:"마트는 언제 갈까?",
    story:"엄마: \"폭염경보래. 저녁 반찬 사러 마트에 가야 하는데, 언제 출발할까?\" 마트까지는 걸어서 15분이에요.",
    opts:[["오후 6시 (해가 조금 진 뒤)",1],["오후 2시 (점심 먹고 바로)",0,"오후 2시는 가장 더운 시간이 막 시작될 때예요!"],["오후 3시 30분",0,"오후 2~5시는 하루 중 가장 더운 시간이에요!"],["오후 4시 30분",0,"출발은 4시 30분이지만 돌아올 때까지 가장 더운 시간이 이어져요!"]],
@@ -734,7 +734,7 @@ function puzzle(no){
  if(p.type==="num"){body=`<div style="display:flex;align-items:center"><input class="num" id="lk" inputmode="numeric" maxlength="2" style="max-width:140px" autocomplete="off" aria-label="희망 온도"><span class="unit">${p.unit}</span></div>`}
  if(p.type==="grid")body=gridHTML(no);
  if(p.type==="pack"){ans=new Set();body=`<p class="gnote" style="font-size:15px;font-weight:700">넣을 물건 <b>${p.items.filter(x=>x[1]).length}개</b> · 가방 속 <b id="cntSel">0</b>개</p><div class="seq" id="seq"></div>`}
- if(p.type==="remote"){ans=18;body=`<div class="remote"><div class="lcd" id="lcd">18℃</div><div style="display:flex;gap:8px"><button id="up" aria-label="온도 올리기">▲</button><button id="dn" aria-label="온도 내리기">▼</button></div></div>`}
+ if(p.type==="remote"){ans=18;body=`<div class="remote"><div style="background:#fff7c2;border:1px dashed #c9a400;border-radius:8px;font-size:12px;font-weight:800;text-align:center;padding:3px;margin-bottom:8px;color:#5a4a00">여름철 권장 실내 온도 26~28℃</div><div class="lcd" id="lcd">18℃</div><div style="display:flex;gap:8px"><button id="up" aria-label="온도 올리기">▲</button><button id="dn" aria-label="온도 내리기">▼</button></div></div>`}
  if(p.type==="door"){ans=null;body=`<p class="gnote" style="font-size:15px;font-weight:700">고른 곳: <b id="pick">(아직 없음)</b></p>`}
  if(p.type==="room"){ans=new Set();body=`<p class="gnote" style="font-size:15px;font-weight:700">쓸 물건 <b>${Object.values(p.acts).filter(x=>x[1]).length}개</b>를 고르세요 · 지금 <b id="cntSel">0</b>개</p><div class="seq" id="seq"></div>`}
  if(p.type==="valve"){ans=0;body=`<svg viewBox="0 0 300 140" style="width:100%;max-width:360px;background:#e9e1cf;border-radius:14px" role="img" aria-label="가스관과 밸브 손잡이"><rect x="0" y="62" width="300" height="18" fill="#e3b52c"/><rect x="128" y="52" width="44" height="38" rx="6" fill="#c9a028"/><g id="lever" style="cursor:pointer;transition:transform .35s;transform-origin:150px 71px"><rect x="96" y="63" width="108" height="16" rx="8" fill="#d33b2f"/><circle cx="150" cy="71" r="10" fill="#8a2018"/></g></svg><div class="actions"><button class="ghost" id="rot">↻ 손잡이 돌리기</button><span class="gnote" id="ang">지금: 가스관과 나란함</span></div>`}
@@ -817,7 +817,7 @@ function submit(no){
  if(p.type==="pack"){if(!ans.size)return msg("가방에 물건을 넣어 주세요.","bad");ok=p.items.every((it,k)=>!!it[1]===ans.has(k));
   const miss=p.items.filter((it,k)=>it[1]&&!ans.has(k)).length,extra=p.items.filter((it,k)=>!it[1]&&ans.has(k)).length;
   fb=extra?"가방에 넣으면 안 되는 물건이 들어 있어요.":`빠진 물건이 ${miss}개 있어요.`}
- if(p.type==="remote"){ok=String(ans)===p.ans(I);fb=`삑! ${ans}℃는 규칙에 맞지 않아요.`}
+ if(p.type==="remote"){ok=p.okT(I,ans);fb=ans>28?`삑! ${ans}℃는 권장 온도보다 더워요.`:I.t-ans>5?`삑! 바깥과 ${I.t-ans}℃나 차이 나요. 냉방병 위험!`:`삑! ${ans}℃는 권장 실내 온도(26~28℃)보다 추워요.`}
  if(p.type==="door"){if(!ans)return msg("화면에서 대피할 곳을 먼저 눌러 주세요.","bad");const k=p.doors[ans];ok=!!p.opts[k][1];if(!ok)fb=p.opts[k][2]}
  if(p.type==="room"){if(!ans.size)return msg("화면에서 쓸 물건을 눌러 주세요.","bad");ok=Object.entries(p.acts).every(([id,a])=>!!a[1]===ans.has(id));
   const bad=[...ans].find(id=>!p.acts[id][1]);fb=bad?`"${p.acts[bad][0]}"는 위험해요!`:`빠진 물건이 ${Object.entries(p.acts).filter(([id,a])=>a[1]&&!ans.has(id)).length}개 있어요.`}
