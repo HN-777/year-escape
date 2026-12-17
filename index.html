@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-o
 #water::before{content:"";position:absolute;left:0;right:0;top:-6px;height:8px;background:radial-gradient(ellipse 22px 4px at 50% 100%,rgba(240,225,180,.35),transparent 70%) 0 0/44px 8px repeat-x;animation:wave 2.4s linear infinite}
 @keyframes wave{to{background-position:44px 0}}
 #dark{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;background:rgba(4,7,18,.86)}
-#dark.torch{background:radial-gradient(circle at var(--tx,50%) var(--ty,55%),rgba(255,236,180,.12) 0,rgba(0,0,0,0) 17%,rgba(4,7,18,.84) 33%)}
+#dark.torch{background:radial-gradient(circle at var(--tx,50%) var(--ty,55%),rgba(255,236,180,.16) 0,rgba(0,0,0,0) 22%,rgba(4,7,18,.66) 40%)}
 #stage.diary #fx,#stage.diary #fog,#stage.diary #red{display:none}
 #fog{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 60% 70%,rgba(90,80,70,.25) 10%,rgba(70,60,52,.95) 85%);opacity:0;transition:opacity 1.2s}
 #red{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(255,40,20,.6);opacity:0;transition:opacity .6s}
@@ -655,15 +655,17 @@ function inspect(id){
  if(sc.ch===0&&id==="sign")return signZoom();
  if(sc.ch===0&&id==="bag")return $("#bagB").click();
  if(id==="mybag"&&sc.look==="torch"&&!S.torch){
-  const tp=$("#tip");tp.innerHTML=`<b>내 가방</b>손으로 더듬어 보니 내 생존 가방이다! 안에서 손전등을 꺼내 켰다.`;tp.hidden=false;
-  tp.style.left=h.l+"%";tp.style.top="50%";S.torch=1;save();$("#dark").classList.add("torch");SFX.tap();
-  clearTimeout(tp._t);tp._t=setTimeout(()=>{tp.hidden=true;go()},2200);return}
+  if(document.querySelector(".modal"))return;
+  SFX.ok();
+  modal(`<div style="text-align:center"><div style="font-size:64px;line-height:1">🔦</div><h2 style="font-size:30px;margin:8px 0">손전등을 찾았다!</h2><p>손으로 더듬어 보니 봄부터 들고 다닌 내 생존 가방이다.<br>여름에 받은 손전등이 들어 있다.</p><p style="color:var(--warn);font-weight:800">화면을 손가락으로 누른 채 움직이면 빛이 따라와요.</p></div>`,
+   [["켜기",()=>{S.torch=1;save();const d=$("#dark");d.style.setProperty("--tx","50%");d.style.setProperty("--ty","55%");d.classList.add("torch");SFX.tap();go()}]]);
+  return}
  const tp=$("#tip");
  const dark=FX.dark&&!S.torch;
  tp.innerHTML=dark?`<b>???</b>너무 깜깜해서 잘 안 보인다.`:`<b>${h.name}</b>${h.tip}`;tp.hidden=false;
  tp.style.left=Math.min(h.l,56)+"%";tp.style.top=Math.min(h.t+h.h+1,70)+"%";
  clearTimeout(tp._t);tp._t=setTimeout(()=>tp.hidden=true,6000);
- if(sc.look===id)setTimeout(()=>go(),1400);
+ if(sc.look===id)goOnce(1400);
 }
 function signZoom(){
  const I=S.inst[3],open=S.found.plate;
@@ -687,7 +689,9 @@ function signZoom(){
  if(br)br.onclick=()=>{SFX.whoosh();br.style.display="none";S.found.plate=1;save();m.querySelector("p").textContent="가지를 치웠더니 노란 번호판이 보인다!"};
 }
 
-function go(){const c0=SC[S.i].ch;S.i++;save();render();if(SC[S.i]&&SC[S.i].ch!==c0)sync()}
+let advancing=false;
+function goOnce(ms){if(advancing)return;advancing=true;setTimeout(()=>{advancing=false;go()},ms)}
+function go(){advancing=false;const c0=SC[S.i].ch;S.i++;save();render();if(SC[S.i]&&SC[S.i].ch!==c0)sync()}
 function render(){
  hud();
  if(!S)return startScreen();
@@ -866,13 +870,13 @@ function drawPack(no){
 function drawRoom(no){
  const p=P[no];$("#cntSel").textContent=ans.size;
  document.querySelectorAll(".hs").forEach(b=>{const on=ans.has(b.dataset.h);b.classList.toggle("pick",on);b.innerHTML=on?`<span class="lb">✓ ${esc(hotOf(SC[S.i]).find(x=>x.id===b.dataset.h).name)}</span>`:""});
- $("#seq").innerHTML=ans.size?[...ans].map(id=>`<div class="s"><b>✓</b><span>${esc(p.acts[id][0])}</span></div>`).join(""):`<span style="color:var(--mute)">거실 안의 물건을 눌러 보세요.</span>`;
+ $("#seq").innerHTML=ans.size?[...ans].map(id=>`<div class="s"><b>✓</b><span>${esc(p.acts[id][0])}</span></div>`).join(""):`<span style="color:var(--warn);font-weight:800">🔦 화면을 누른 채 움직여 거실을 비춰 보고, 지금 쓸 물건을 직접 눌러 보세요.</span>`;
 }
 
 // ===== 점수 없는 행동 단계 =====
 let actState={};
 function actPanel(title,html){const c=CH[SC[S.i].ch];$("#panel").innerHTML=`<span class="ptag">${c.name} · ${c.place}</span><h2 class="ptitle">${title}</h2>${html}<div class="msg" id="msg" role="status"></div>`}
-function actDone(text){clearInterval(actState.t);actState={};SFX.ok();msg(text,"good");setTimeout(go,1300)}
+function actDone(text){if(advancing)return;clearInterval(actState.t);actState={};SFX.ok();msg(text,"good");goOnce(1300)}
 function hurt(n){S.hp=Math.max(10,S.hp-n);save();hud();SFX.bad();shake()}
 function action(a){
  clearInterval(actState.t);actState={};
