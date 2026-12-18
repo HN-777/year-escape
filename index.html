@@ -1076,19 +1076,23 @@ function drawPath(){
 function wireMap(no){
  const G=GRIDS[no],svg=$("#map"),W=G.rows[0].length,H=G.rows.length;let drag=false,lastSnd=0;
  const cellAt=e=>{const r=svg.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);return x<0||y<0||x>=W||y>=H?null:[x,y]};
+ const free=(x,y)=>G.rows[y][x]!=="#"&&!path.some(([a,b])=>a===x&&b===y);
  const step=e=>{
-  if(solved)return;const c=cellAt(e);if(!c)return;const [x,y]=c,[lx,ly]=path[path.length-1];
-  if(x===lx&&y===ly)return;
-  const pv=path[path.length-2];
-  if(pv&&pv[0]===x&&pv[1]===y){path.pop();drawPath();return}
-  if(Math.abs(x-lx)+Math.abs(y-ly)!==1)return;
-  if(G.rows[y][x]==="#")return;
-  if(path.some(([a,b])=>a===x&&b===y))return;
-  path.push([x,y]);drawPath();msg("");
+  if(solved)return;const c=cellAt(e);if(!c)return;const [x,y]=c;
+  // 이미 지나온 칸으로 돌아가면 그 칸까지 지워요
+  const k=path.findIndex(([a,b])=>a===x&&b===y);
+  if(k>=0){if(k<path.length-1){path.length=k+1;drawPath()}return}
+  // 빨리 그어서 칸을 건너뛰었으면, 같은 줄일 때 사이 칸을 채워요
+  const [lx,ly]=path[path.length-1];
+  if(x!==lx&&y!==ly)return;
+  const dx=Math.sign(x-lx),dy=Math.sign(y-ly);let cx=lx,cy=ly,add=[];
+  while(cx!==x||cy!==y){cx+=dx;cy+=dy;if(!free(cx,cy))return;add.push([cx,cy])}
+  path.push(...add);drawPath();msg("");
   const t=performance.now();if(t-lastSnd>90){SFX.tap();lastSnd=t}
  };
+ const move=e=>{const ev=e.getCoalescedEvents?e.getCoalescedEvents():[];(ev.length?ev:[e]).forEach(step)};
  svg.onpointerdown=e=>{e.preventDefault();svg.setPointerCapture(e.pointerId);drag=true;step(e)};
- svg.onpointermove=e=>{if(drag)step(e)};
+ svg.onpointermove=e=>{if(drag)move(e)};
  svg.onpointerup=svg.onpointercancel=()=>drag=false;
  $("#clr").onclick=()=>{if(solved)return;SFX.tap();path=[path[0]];drawPath()};
  drawPath();drawSmoke();
