@@ -633,7 +633,7 @@ const SC=[
 let S=null;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function newGame(n,room){
+function newGame(n,room,best){
  const inst={};
  for(const [k,p] of Object.entries(P)){
   const o=p.gen?p.gen():{};
@@ -646,6 +646,7 @@ function newGame(n,room){
  inst[3]={ko:pick(ko),num:String(R(1000,9999))+String(R(1000,9999))};
  inst[3].kos=shuf(ko).slice(0,4);if(!inst[3].kos.includes(inst[3].ko))inst[3].kos[R(0,3)]=inst[3].ko;
  S={n,room:room||"",solved:0,start:Date.now(),i:0,hp:100,bag:[],wrong:{},hints:{},pStart:{},found:{},torch:0,water:0,done:null,inst};
+ if(best)S.best=best;
  save();sync();
 }
 const totalWrong=()=>Object.values(S.wrong).reduce((a,b)=>a+b,0);
@@ -655,13 +656,15 @@ const elapsed=()=>(Date.now()-S.start)/1000+totalWrong()*PEN;
 let syncing=false;
 async function sync(){
  if(!S||!S.room)return;
+ // 다시 도전 중에는 더 좋은 기록으로 탈출했을 때만 칠판에 보내요
+ if(S.best&&(!S.done||S.done.total>=S.best.total)){if(S.pending){S.pending=0;save()}return}
  S.pending=1;save();
  if(syncing)return;syncing=true;
  const body={s:S.solved||0,t:Math.round((Date.now()-S.start)/1000),w:totalWrong(),h:Object.keys(S.hints).length,ch:S.done?4:SC[Math.min(S.i,SC.length-1)].ch,at:{".sv":"timestamp"}};
  if(S.done){body.done=true;body.code=S.done.code}
  try{
   const r=await fetch(DB+"rooms/"+S.room+"/p/"+S.n+".json",{method:"PATCH",body:JSON.stringify(body),keepalive:true});
-  if(r.ok||r.status===401||r.status===400){S.pending=0;save();const se=document.getElementById("sent");if(se)se.textContent="✅ 칠판 순위판에 자동으로 올라갔어요!"}
+  if(r.ok||r.status===401||r.status===400){S.pending=0;save();const se=document.getElementById("sent");if(se)se.textContent=S.best?"🎉 최고 기록 경신! 칠판 순위판이 바뀌었어요!":"✅ 칠판 순위판에 자동으로 올라갔어요!"}
  }catch(e){}
  syncing=false;
 }
@@ -1276,10 +1279,15 @@ function resultScreen(){
   <p style="color:var(--mute);margin:0">최종 기록 = 걸린 시간 ${fmt(d.raw)} + 오답 ${d.w}번 × ${PEN}초 · 힌트 ${d.h}번</p>
   <h3 style="font-size:22px;margin-top:16px">내 결과 코드</h3>
   <div class="code">${esc(d.code)}</div>
-  <div class="actions">${link?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(link)}" target="_blank" rel="noopener">결과 제출하기 →</a>`:(S.room?`<span style="font-weight:800" id="sent">${S.pending?"칠판으로 보내는 중…":"✅ 칠판 순위판에 자동으로 올라갔어요!"}</span>`:`<span style="font-weight:800">연습 모드예요. 기록은 이 기기에만 남아요.</span>`)}<button class="ghost" id="cp">코드 복사</button></div>
+  <div class="actions">${link?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(link)}" target="_blank" rel="noopener">결과 제출하기 →</a>`:(S.room?(S.best&&d.total>=S.best.total?`<span style="font-weight:800">이전 최고 기록 ${fmt(S.best.total)}이 칠판에 그대로 남아요.</span>`:`<span style="font-weight:800" id="sent">${S.pending?"칠판으로 보내는 중…":(S.best?"🎉 최고 기록 경신! 칠판 순위판이 바뀌었어요!":"✅ 칠판 순위판에 자동으로 올라갔어요!")}</span>`):`<span style="font-weight:800">연습 모드예요. 기록은 이 기기에만 남아요.</span>`)}<button class="ghost" id="cp">코드 복사</button><button class="btn" id="again">🔁 다시 도전</button></div>
   ${link?`<p style="color:var(--mute);font-size:14px">설문이 열리면 코드가 이미 들어가 있어요. [제출]만 누르면 돼요.</p>`:""}
   ${wp.length?`<h3 style="font-size:22px;margin-top:20px">다시 보는 내가 틀린 문제</h3><ul>${wp.map(n=>`<li style="margin:8px 0"><b>${n}. ${esc(P[n].title)}</b> (${S.wrong[n]}번)<br><span style="color:#cfdbe4">${esc(P[n].why)}</span></li>`).join("")}</ul>`:`<p style="margin-top:16px;font-weight:800">한 번도 틀리지 않았어요!</p>`}
  </div></div>`;
+ $("#again").onclick=()=>{
+  const prev=S.best&&S.best.total<=d.total?S.best:{total:d.total,code:d.code};
+  modal(`<h2 style="font-size:26px">다시 도전할까요?</h2><p>처음 1번 문제부터 다시 시작해요. 숫자와 순서가 조금씩 바뀌어요.</p><p>${S.room?`칠판에는 최고 기록 <b>${fmt(prev.total)}</b>이 남아 있고, 더 빨리 탈출하면 바뀌어요.`:`최고 기록 <b>${fmt(prev.total)}</b>보다 빨리 탈출해 봐요!`}</p>`,
+   [["취소",null],["다시 도전",()=>{const n=S.n,room=S.room;newGame(n,room,prev);ambSet(0);render()}]]);
+ };
  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(d.code);$("#cp").textContent="복사됨!"}catch(e){$("#cp").textContent="길게 눌러 복사하세요"}};
 }
 
