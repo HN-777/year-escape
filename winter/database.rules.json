@@ -1,0 +1,113 @@
+{
+  "rules": {
+    "c": {
+      "$c": {
+        ".write": "!data.exists() && $c.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
+        "meta": {
+          ".read": true,
+          ".validate": "newData.hasChildren(['created']) && newData.child('created').val() == now",
+          "created": {
+            ".validate": true
+          },
+          "$o": {
+            ".validate": false
+          }
+        },
+        "sec": {
+          ".validate": "newData.hasChildren(['k'])",
+          "k": {
+            ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 40"
+          },
+          "$o": {
+            ".validate": false
+          }
+        },
+        "pf": {
+          ".write": "root.child('c/'+$c+'/sec').exists()",
+          ".validate": "newData.child('n').val() == now && newData.child('k').val() == root.child('c/'+$c+'/sec/k').val()",
+          "n": {
+            ".validate": true
+          },
+          "k": {
+            ".validate": true
+          },
+          "$o": {
+            ".validate": false
+          }
+        },
+        "h": {
+          ".read": true,
+          "$n": {
+            ".write": "newData.parent().parent().child('pf/n').val() == now && newData.parent().parent().child('pf/k').val() == root.child('c/'+$c+'/sec/k').val()",
+            ".validate": "newData.isBoolean() && $n.matches(/^([1-9]|[12][0-9]|3[0-5])$/)"
+          }
+        },
+        "p": {
+          ".read": true,
+          ".write": "!newData.exists() && newData.parent().child('pf/n').val() == now && newData.parent().child('pf/k').val() == root.child('c/'+$c+'/sec/k').val()",
+          "$n": {
+            ".validate": "$n.matches(/^([1-9]|[12][0-9]|3[0-5])$/)",
+            "$d": {
+              ".write": "root.child('c/'+$c+'/meta').exists() && (newData.exists() || (newData.parent().parent().parent().child('pf/n').val() == now && newData.parent().parent().parent().child('pf/k').val() == root.child('c/'+$c+'/sec/k').val()))",
+              ".validate": "$d.matches(/^[a-z0-9]{6}$/) && newData.hasChildren(['nk','at'])",
+              "nk": {
+                ".validate": "newData.isString() && newData.val().length <= 12"
+              },
+              "at": {
+                ".validate": "newData.val() == now"
+              },
+              "s1": {
+                "b": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                },
+                "f": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                },
+                "m": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                },
+                "s": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                },
+                "$o": {
+                  ".validate": false
+                }
+              },
+              "s2": {
+                "b": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                },
+                "f": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                },
+                "m": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                },
+                "s": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                },
+                "$o": {
+                  ".validate": false
+                }
+              },
+              "s3": {
+                "sc": {
+                  ".validate": "newData.isNumber() && newData.val() >= -99999 && newData.val() <= 999999"
+                },
+                "$o": {
+                  ".validate": false
+                }
+              },
+              "$o": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "$o": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
