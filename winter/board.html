@@ -98,7 +98,9 @@ button{font-family:inherit;cursor:pointer}
 .panel h2 small{display:block;font-size:clamp(13px,2vh,24px);color:var(--soft);font-weight:800;margin-top:.4vh}
 #full{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--rows,1),auto);grid-auto-flow:column;gap:.9vh 1.4vw;overflow:auto;min-height:0}
 .row{display:flex;align-items:center;gap:1vw;padding:.9vh 1.2vw;border-radius:1.8vh;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(214,239,255,.9));box-shadow:inset 0 0 0 .25vh #fff,0 .4vh 1vh rgba(70,120,170,.15);font-size:clamp(16px,2.9vh,34px);font-weight:900}
-.row .rk{width:3.2em;flex:none;color:var(--soft)}
+.row .rk{width:2.8em;flex:none;color:var(--soft)}
+#full.c3 .row{font-size:clamp(14px,2.4vh,28px);gap:.6vw;padding:.7vh .8vw}
+#full.c3 .row .bd{font-size:.7em}
 .row .rn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .rt{color:var(--blue2);white-space:nowrap}
 .row .bd{font-size:.8em;white-space:nowrap;color:#9a6b6b}
@@ -350,7 +352,7 @@ let popK = 0;
 function fillPop(k, keep) {
   const R = ranks(people(), k), S = ST[k];
   $("#popT").innerHTML = S.ic + " " + S.nm + " 부문 전체 순위<small>" + S.rule + "</small>";
-  const n = R.all.length, nc = n > 16 ? 3 : n > 6 ? 2 : 1; $("#full").style.setProperty("--cols", nc); $("#full").style.setProperty("--rows", Math.ceil(n / nc) || 1);
+  const n = R.all.length, nc = n > 24 ? 3 : n > 6 ? 2 : 1; $("#full").style.setProperty("--cols", nc); $("#full").classList.toggle("c3", nc === 3); $("#full").style.setProperty("--rows", Math.ceil(n / nc) || 1);
   $("#full").innerHTML = n ? R.all.map((p, i) => {
     const x = p.s[k], safe = x.s !== undefined, rk = safe ? R.pod.indexOf(p) : -1;
     const medal = rk >= 0 && rk < 3 ? ["🥇", "🥈", "🥉"][rk] : (i + 1) + "등";
