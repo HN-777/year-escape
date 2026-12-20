@@ -117,6 +117,8 @@ button{font-family:inherit;cursor:pointer}
 .tcard{display:flex;align-items:center;gap:.8vw;background:#fff;border-radius:1.6vh;padding:.8vh 1vw;font-size:clamp(15px,2.3vh,26px);font-weight:900;box-shadow:0 .3vh .8vh rgba(70,120,170,.15)}
 .tcard .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tcard s{color:#b9a7a7}
+.tcard.dev{grid-column:1/-1;background:#fff6f6}
+.tcard small{color:var(--soft);font-size:.85em}
 .tb{border:0;border-radius:1.2vh;padding:.7vh 1vw;font-size:clamp(13px,1.9vh,22px);font-weight:900;background:#eaf3fa;color:var(--soft);white-space:nowrap}
 .tb.red{background:#ffe1e1;color:#c43c44}
 .tfoot{display:flex;flex-wrap:wrap;gap:1vw;justify-content:center;margin-top:1.8vh}
@@ -360,7 +362,8 @@ function fillTeacher() {
     let h = '<div class="tcard"><span class="tn">' + p.n + "번 " + nick + (p.warn ? ' <em style="color:#e0525a;font-style:normal">⚠ 폰 ' + p.devs.length + '대</em>' : '') + '</span>';
     if (can && p.nick) h += '<button class="tb" data-act="' + (H[p.n] ? "show" : "hide") + '" data-n="' + p.n + '">' + (H[p.n] ? "보이기" : "가리기") + '</button>';
     h += '</div>';
-    if (can && p.warn) h += p.devs.map(([d, r]) => '<div class="tcard"><span class="tn">　↳ ' + p.n + '번 ' + esc(r.nk || "(별명 없음)") + '</span><button class="tb red" data-act="del" data-n="' + p.n + '" data-d="' + esc(d) + '">이 폰 기록 지우기</button></div>').join("");
+    if (can && p.warn) h += p.devs.map(([d, r], j) => { const t = [1, 2].filter(k => r["s" + k] && typeof r["s" + k].b === "number").map(k => ST[k].ic + " " + sec(r["s" + k].b)).concat(r.s3 ? ["🦺 " + r.s3.sc + "점"] : []).join(" · ");
+      return '<div class="tcard dev"><span class="tn">↳ ' + p.n + '번 폰 ' + (j + 1) + ': ' + esc(r.nk || "(별명 없음)") + ' <small>' + t + '</small></span><button class="tb red" data-act="del" data-n="' + p.n + '" data-d="' + esc(d) + '">이 폰 기록 지우기</button></div>'; }).join("");
     return h;
   }).join("") || '<div class="tnote">아직 들어온 친구가 없어요</div>';
   const f = $("#tfoot");
