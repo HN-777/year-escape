@@ -265,15 +265,17 @@ function people() {
     const p = { n: +n, nick: String(list[0][1].nk || ""), warn: list.length > 1, devs: list, s: [null, null, null, null] };
     list.forEach(([, r]) => {
       [1, 2].forEach(k => { const x = r["s" + k]; if (!x || typeof x.b !== "number") return; const c = p.s[k] || (p.s[k] = {});
-        if (c.b === undefined || x.b < c.b) { c.b = x.b; c.f = x.f || 0; c.m = x.m || 0; }
-        if (typeof x.s === "number" && (c.s === undefined || x.s < c.s)) c.s = x.s; });
-      const g = r.s3; if (g && typeof g.sc === "number") { const c = p.s[3] || (p.s[3] = {}); if (c.sc === undefined || g.sc > c.sc) c.sc = g.sc; }
+        if (c.b === undefined || x.b < c.b) { c.b = x.b; c.f = x.f || 0; c.m = x.m || 0; c.nb = String(r.nk || ""); }
+        if (typeof x.s === "number" && (c.s === undefined || x.s < c.s)) { c.s = x.s; c.ns = String(r.nk || ""); } });
+      const g = r.s3; if (g && typeof g.sc === "number") { const c = p.s[3] || (p.s[3] = {}); if (c.sc === undefined || g.sc > c.sc) { c.sc = g.sc; c.ns = String(r.nk || ""); } }
     });
     out.push(p);
   });
   return out;
 }
-const label = p => (p.warn ? "<em title=\"폰 2대에서 같은 번호\">⚠</em>" : "") + esc(p.n + "번" + (p.nick && !H[p.n] ? " " + p.nick : ""));
+// 이름표: 그 기록을 낸 폰의 별명 (같은 번호를 폰 2대에서 쓰면 ⚠)
+const label = (p, nk) => { nk = nk === undefined ? p.nick : nk; return (p.warn ? "<em title=\"폰 2대에서 같은 번호\">⚠</em>" : "") + esc(p.n + "번" + (nk && !H[p.n] ? " " + nk : "")); };
+const podNick = (p, k) => k === 3 ? p.s[3].ns : p.s[k].ns;
 function ranks(ps, k) {
   if (k === 3) { const l = ps.filter(p => p.s[3]).sort((a, b) => b.s[3].sc - a.s[3].sc || a.n - b.n); return { pod: l, fast: null, all: l }; }
   const has = ps.filter(p => p.s[k] && p.s[k].b !== undefined);
@@ -293,11 +295,11 @@ function draw() {
   [1, 2, 3].forEach(k => {
     const R = ranks(ps, k), col = document.querySelector('.col[data-s="' + k + '"]'), S = ST[k];
     const spot = (i, cls2) => { const p = R.pod[i]; const med = ["🥇", "🥈", "🥉"][i];
-      return '<div class="spot ' + cls2 + (p ? '' : ' empty') + '" data-k="' + k + '" data-i="' + i + '"><div class="curtain"></div><div class="who"><div class="med">' + med + '</div><div class="nm">' + (p ? label(p) : "?") + '</div>' + (p ? '<div class="tm">' + val(p, k) + '</div>' : '') + '</div><div class="block">' + (i + 1) + '</div></div>'; };
+      return '<div class="spot ' + cls2 + (p ? '' : ' empty') + '" data-k="' + k + '" data-i="' + i + '"><div class="curtain"></div><div class="who"><div class="med">' + med + '</div><div class="nm">' + (p ? label(p, podNick(p, k)) : "?") + '</div>' + (p ? '<div class="tm">' + val(p, k) + '</div>' : '') + '</div><div class="block">' + (i + 1) + '</div></div>'; };
     let html = '<div class="ch"><span class="ic">' + S.ic + '</span>' + S.nm + '</div><div class="crown"><b>' + S.crown + '</b><small>' + S.rule + '</small></div>';
     if (!R.all.length) html += '<div class="none">아직 기록이 없어요<br>' + (k === 3 ? '🦺 첫 안전요원을 기다려요' : '🛡 안 넘어지고 깃발을 다 모으면<br>시상대에 올라가요') + '</div>';
     else html += '<div class="pod">' + spot(1, "r2") + spot(0, "r1") + spot(2, "r3") + '</div>';
-    if (k !== 3 && R.fast) html += '<div class="fast" data-k="' + k + '"><div class="curtain"></div><span class="k">⚡ 가장 빠른 기록</span><span>' + label(R.fast) + ' · ' + sec(R.fast.s[k].b) + (R.fast.s[k].f ? ' <i>💥' + R.fast.s[k].f + '</i>' : '') + (R.fast.s[k].m ? ' <i>🚩' + R.fast.s[k].m + '</i>' : '') + '</span></div>';
+    if (k !== 3 && R.fast) html += '<div class="fast" data-k="' + k + '"><div class="curtain"></div><span class="k">⚡ 가장 빠른 기록</span><span>' + label(R.fast, R.fast.s[k].nb) + ' · ' + sec(R.fast.s[k].b) + (R.fast.s[k].f ? ' <i>💥' + R.fast.s[k].f + '</i>' : '') + (R.fast.s[k].m ? ' <i>🚩' + R.fast.s[k].m + '</i>' : '') + '</span></div>';
     else if (k === 3 && R.all.length) html += '<div class="fast"><span class="k">👥 도전한 친구</span><span>' + R.all.length + '명</span></div>';
     col.innerHTML = html;
     // 새 기록 찾기 (처음 열 때는 조용히)
@@ -331,7 +333,7 @@ function fillPop(k, keep) {
   $("#full").innerHTML = n ? R.all.map((p, i) => {
     const x = p.s[k], safe = k !== 3 && x.s !== undefined, rk = safe ? R.pod.indexOf(p) : -1;
     const medal = rk >= 0 && rk < 3 ? ["🥇", "🥈", "🥉"][rk] : (i + 1) + "등";
-    return '<div class="row' + (safe ? ' safe' : '') + (rk >= 0 && rk < 3 ? ' g' + (rk + 1) : '') + '"><span class="rk">' + medal + '</span><span class="rn">' + label(p) + '</span>' +
+    return '<div class="row' + (safe ? ' safe' : '') + (rk >= 0 && rk < 3 ? ' g' + (rk + 1) : '') + '"><span class="rk">' + medal + '</span><span class="rn">' + label(p, k === 3 || safe ? podNick(p, k) : x.nb) + '</span>' +
       (k === 3 ? '<span class="rt">' + x.sc + '점</span>' : safe ? '<span class="bd">🛡</span><span class="rt">' + sec(x.s) + '</span>' : '<span class="bd">' + (x.f ? '💥' + x.f + ' ' : '') + (x.m ? '🚩' + x.m : '') + '</span><span class="rt">' + sec(x.b) + '</span>') + '</div>';
   }).join("") : '<div class="none">아직 기록이 없어요</div>';
   if (!keep) { const b = $("#tbar i"); b.classList.remove("run"); b.style.width = "100%"; void b.offsetWidth; b.classList.add("run"); b.style.width = "0"; }
