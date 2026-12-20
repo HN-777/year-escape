@@ -104,6 +104,7 @@ button{font-family:inherit;cursor:pointer}
 .row .bd{font-size:.8em;white-space:nowrap;color:#9a6b6b}
 .row.safe{background:linear-gradient(90deg,#fff9e0,#ffeeb0)}
 .row.g1 .rk,.row.g2 .rk,.row.g3 .rk{font-size:1.15em}
+#popClose{display:block;margin:1.8vh auto 0;min-width:30%;font-size:clamp(22px,3.8vh,44px);padding:1.2vh 5vw}
 #tbar{height:.8vh;min-height:5px;border-radius:1vh;background:#d7e8f4;margin-top:1.6vh;overflow:hidden}
 #tbar i{display:block;height:100%;width:100%;background:var(--blue)}
 #tbar i.run{transition:width 10s linear;width:0}
@@ -175,7 +176,7 @@ button{font-family:inherit;cursor:pointer}
   <div id="hint">👆 칸을 누르면 전체 순위가 나와요</div>
 </section>
 
-<div class="ov" id="pop" hidden><div class="panel" id="popPanel"><h2 id="popT"></h2><div id="full"></div><div id="tbar"><i></i></div></div></div>
+<div class="ov" id="pop" hidden><div class="panel" id="popPanel"><h2 id="popT"></h2><div id="full"></div><button class="big" id="popClose">닫기</button></div></div>
 <div class="ov" id="qov" hidden><div id="qbig"><div id="qbigQr"></div><b id="qbigCode"></b></div></div>
 <div class="ov" id="tp" hidden><div class="panel"><h2>⚙ 선생님 칸</h2><div class="tnote" id="tnote"></div><div class="tgrid" id="tgrid"></div><div class="tfoot" id="tfoot"></div></div></div>
 <div id="toast"></div>
@@ -344,8 +345,8 @@ function setPreview(on) {
   }, 2500);
 }
 
-// ---------- 전체 순위 (밖을 누르거나 10초 뒤 닫혀요) ----------
-let popK = 0, popT = 0;
+// ---------- 전체 순위 (닫기 단추나 바깥을 누르면 닫혀요) ----------
+let popK = 0;
 function fillPop(k, keep) {
   const R = ranks(people(), k), S = ST[k];
   $("#popT").innerHTML = S.ic + " " + S.nm + " 부문 전체 순위<small>" + S.rule + "</small>";
@@ -357,10 +358,10 @@ function fillPop(k, keep) {
     return '<div class="row' + (safe ? ' safe' : '') + (rk >= 0 && rk < 3 ? ' g' + (rk + 1) : '') + '"><span class="rk">' + medal + '</span><span class="rn">' + label(p, safe ? x.ns : x.nb) + '</span>' +
       (safe ? '<span class="bd">🛡</span><span class="rt">' + fmt(k, x.s) + '</span>' : '<span class="bd">' + bad + '</span><span class="rt">' + fmt(k, x.b) + '</span>') + '</div>';
   }).join("") : '<div class="none">아직 기록이 없어요</div>';
-  if (!keep) { const b = $("#tbar i"); b.classList.remove("run"); b.style.width = "100%"; void b.offsetWidth; b.classList.add("run"); b.style.width = "0"; }
 }
-function openPop(k) { popK = k; $("#pop").hidden = false; fillPop(k); clearTimeout(popT); popT = setTimeout(closePop, 10000); }
-function closePop() { $("#pop").hidden = true; popK = 0; clearTimeout(popT); }
+function openPop(k) { popK = k; $("#pop").hidden = false; fillPop(k); }
+function closePop() { $("#pop").hidden = true; popK = 0; }
+$("#popClose").onclick = closePop;
 document.querySelectorAll(".col").forEach(c => c.addEventListener("click", () => openPop(+c.dataset.s)));
 $("#pop").addEventListener("click", e => { if (e.target.id === "pop") closePop(); });
 $("#mini").onclick = () => { qr($("#qbigQr"), gameUrl(cls.code), 640); $("#qbigCode").textContent = "반 코드 " + cls.code; $("#qov").hidden = false; };
