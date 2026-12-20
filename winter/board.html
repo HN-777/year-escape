@@ -37,6 +37,7 @@ button{font-family:inherit;cursor:pointer}
 #top .ttl span{font-size:clamp(13px,2vh,24px);font-weight:900;color:var(--blue2);margin-top:.3vh}
 .king{display:flex;flex-direction:column;align-items:center;line-height:1}
 .king b{font-size:clamp(34px,8vh,96px);font-weight:900;color:#fff7d1;-webkit-text-stroke:clamp(4px,.9vh,11px) #d99a00;paint-order:stroke fill;text-shadow:0 .7vh 0 rgba(160,110,0,.3);letter-spacing:.3vw}
+.king b i{font-style:normal;-webkit-text-stroke:0;text-shadow:none}
 .king span{margin-top:.8vh;font-size:clamp(14px,2.4vh,30px);font-weight:900;color:#a8740a}
 .tr{display:flex;justify-content:flex-end;align-items:center;gap:1vw}
 #pvBar{align-self:center;background:#fff3c4;color:#9a6a00;border:.3vh solid #ffd75e;border-radius:2vh;padding:.5vh 2vw;font-size:clamp(15px,2.4vh,30px);font-weight:900}
@@ -95,7 +96,7 @@ button{font-family:inherit;cursor:pointer}
 .panel{position:relative;width:min(92vw,1300px);max-height:90vh;display:flex;flex-direction:column;background:linear-gradient(170deg,#fff,#eaf6ff);border-radius:3.4vh;padding:2.4vh 2.4vw 2vh;box-shadow:0 2vh 6vh rgba(30,70,110,.4)}
 .panel h2{margin:0 0 1.4vh;text-align:center;font-size:clamp(24px,4.6vh,54px);font-weight:900}
 .panel h2 small{display:block;font-size:clamp(13px,2vh,24px);color:var(--soft);font-weight:800;margin-top:.4vh}
-#full{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:.9vh 1.4vw;overflow:auto;min-height:0}
+#full{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--rows,1),auto);grid-auto-flow:column;gap:.9vh 1.4vw;overflow:auto;min-height:0}
 .row{display:flex;align-items:center;gap:1vw;padding:.9vh 1.2vw;border-radius:1.8vh;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(214,239,255,.9));box-shadow:inset 0 0 0 .25vh #fff,0 .4vh 1vh rgba(70,120,170,.15);font-size:clamp(16px,2.9vh,34px);font-weight:900}
 .row .rk{width:3.2em;flex:none;color:var(--soft)}
 .row .rn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -159,7 +160,7 @@ button{font-family:inherit;cursor:pointer}
 <section id="live" class="view" hidden>
   <div id="top">
     <div class="ttl"><b>씽씽! 안전한 겨울 놀이</b><span>우리 반 순위판</span></div>
-    <div class="king"><b>🛡 안전왕</b><span>넘어지지 않고 끝까지 해낸 친구</span></div>
+    <div class="king"><b><i>🛡</i> 안전왕</b><span>넘어지지 않고 끝까지 해낸 친구</span></div>
     <div class="tr">
       <button id="mini" title="QR 크게 보기"><div id="miniQr"></div><span>들어오기<b id="miniCode"></b></span></button>
       <button id="gear" aria-label="선생님 칸 (3초 누르기)">⚙<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="25"/></svg></button>
@@ -185,7 +186,7 @@ button{font-family:inherit;cursor:pointer}
 const DB = "https://ssing-winter-game-default-rtdb.asia-southeast1.firebasedatabase.app/c/";
 const TS = { ".sv": "timestamp" };
 const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_RE = /^[A-HJ-NP-Z2-9]{4}$/, KEY = "ssw_board";
-const ST = [null, { ic: "⛸", nm: "스케이트장", fast: "⚡ 가장 빠른 기록", rule: "🛡 안 넘어지고 깃발 다 · 빠른 순서" }, { ic: "🎿", nm: "스키장", fast: "⚡ 가장 빠른 기록", rule: "🛡 안 넘어지고 깃발 다 · 빠른 순서" }, { ic: "🦺", nm: "안전요원", fast: "⚡ 가장 높은 점수", rule: "🛡 잘못 누르지 않은 친구 · 높은 점수 순서" }];
+const ST = [null, { ic: "⛸", nm: "스케이트장", fast: "⚡ 가장 빠른 기록", rule: "🛡 안 넘어지고 깃발을 다 모은 친구가 먼저 · 빠른 순서" }, { ic: "🎿", nm: "스키장", fast: "⚡ 가장 빠른 기록", rule: "🛡 안 넘어지고 깃발을 다 모은 친구가 먼저 · 빠른 순서" }, { ic: "🦺", nm: "안전요원", fast: "⚡ 가장 높은 점수", rule: "🛡 잘못 누르지 않은 친구가 먼저 · 높은 점수 순서" }];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sec = t => (Math.round(t * 10) / 10).toFixed(1) + "초";
@@ -347,8 +348,8 @@ function setPreview(on) {
 let popK = 0, popT = 0;
 function fillPop(k, keep) {
   const R = ranks(people(), k), S = ST[k];
-  $("#popT").innerHTML = S.ic + " " + S.nm + " 부문 전체 순위<small>" + S.rule + " · 그다음 " + (k === 3 ? "점수 순서" : "빠른 순서") + "</small>";
-  const n = R.all.length; $("#full").style.setProperty("--cols", n > 16 ? 3 : n > 6 ? 2 : 1);
+  $("#popT").innerHTML = S.ic + " " + S.nm + " 부문 전체 순위<small>" + S.rule + "</small>";
+  const n = R.all.length, nc = n > 16 ? 3 : n > 6 ? 2 : 1; $("#full").style.setProperty("--cols", nc); $("#full").style.setProperty("--rows", Math.ceil(n / nc) || 1);
   $("#full").innerHTML = n ? R.all.map((p, i) => {
     const x = p.s[k], safe = x.s !== undefined, rk = safe ? R.pod.indexOf(p) : -1;
     const medal = rk >= 0 && rk < 3 ? ["🥇", "🥈", "🥉"][rk] : (i + 1) + "등";
