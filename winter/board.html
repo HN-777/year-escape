@@ -74,9 +74,9 @@ button{font-family:inherit;cursor:pointer}
 .r3 .block{height:22%;min-height:4vh;background:linear-gradient(180deg,#ffd3b0,var(--bronze) 60%,var(--bronze2));box-shadow:0 .7vh 0 #a8602f}
 .spot.empty .who{opacity:.45}
 .spot.empty .nm{font-size:clamp(13px,2vh,24px)}
-.fast{position:relative;margin-top:1.3vh;display:flex;align-items:center;justify-content:center;gap:.6vw;background:rgba(255,255,255,.75);border-radius:1.6vh;padding:.9vh .8vw;font-size:clamp(14px,2.8vh,34px);font-weight:900;white-space:nowrap;overflow:hidden}
-.fast .k{color:#e08a00}
-.fast span{overflow:hidden;text-overflow:ellipsis}
+.fast{position:relative;margin-top:1.3vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2vh;background:rgba(255,255,255,.75);border-radius:1.6vh;padding:.9vh .8vw;font-size:clamp(14px,2.8vh,34px);font-weight:900;white-space:nowrap;overflow:hidden}
+.fast .k{color:#e08a00;font-size:.8em}
+.fast span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .fast i{font-style:normal;color:var(--soft);font-size:.85em}
 .none{font-size:clamp(14px,2.6vh,30px);font-weight:800;color:var(--soft);text-align:center;margin:auto 0;line-height:1.5}
 #hint{text-align:center;font-size:clamp(13px,2.2vh,26px);font-weight:800;color:var(--soft)}
@@ -199,7 +199,7 @@ const gameUrl = c => new URL("index.html?c=" + c, location.href).href;
 function qr(el, text, size) { el.innerHTML = ""; try { new QRCode(el, { text, width: size, height: size, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { el.textContent = text; } el.title = text; }
 
 let cls = store.get(); if (cls && !CODE_RE.test(cls.code || "")) cls = null;
-let P = {}, H = {}, esP = null, esH = null, first = true, prevBest = null;
+let P = {}, H = {}, esP = null, esH = null, first = true, prevBest = null, loaded = false;
 
 // ---------- 첫 화면 ----------
 function lobby() {
@@ -234,14 +234,14 @@ function applyEv(obj, ev, merge) {
 }
 function listen(path, set) {
   const es = new EventSource(DB + cls.code + "/" + path + ".json");
-  es.addEventListener("put", e => { set(applyEv(get(path), e, false)); draw(); });
+  es.addEventListener("put", e => { if (path === "p" && !loaded) { loaded = true; first = true; } set(applyEv(get(path), e, false)); draw(); });
   es.addEventListener("patch", e => { set(applyEv(get(path), e, true)); draw(); });
   return es;
 }
 const get = path => path === "p" ? P : H;
 function openLive() {
   if (!cls) return;
-  $("#lobby").hidden = true; $("#live").hidden = false; closePop(); first = true; prevBest = null; P = {}; H = {};
+  $("#lobby").hidden = true; $("#live").hidden = false; closePop(); first = true; loaded = false; prevBest = null; P = {}; H = {};
   qr($("#miniQr"), gameUrl(cls.code), 160); $("#miniCode").textContent = cls.code;
   if (esP) esP.close(); if (esH) esH.close();
   esP = listen("p", v => { P = v; }); esH = listen("h", v => { H = v; });
@@ -267,7 +267,7 @@ function people() {
   });
   return out;
 }
-const label = p => esc(p.n + "번" + (p.nick && !H[p.n] ? " " + p.nick : "")) + (p.warn ? " <em title=\"폰 2대에서 같은 번호\">⚠</em>" : "");
+const label = p => (p.warn ? "<em title=\"폰 2대에서 같은 번호\">⚠</em>" : "") + esc(p.n + "번" + (p.nick && !H[p.n] ? " " + p.nick : ""));
 function ranks(ps, k) {
   if (k === 3) { const l = ps.filter(p => p.s[3]).sort((a, b) => b.s[3].sc - a.s[3].sc || a.n - b.n); return { pod: l, fast: null, all: l }; }
   const has = ps.filter(p => p.s[k] && p.s[k].b !== undefined);
