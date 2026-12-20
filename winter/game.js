@@ -3155,7 +3155,7 @@ function gEnd() {
   $('ge-body').innerHTML = '안전요원 혼자서는 다 못 막아요.<br>내가 지키면 모두가 안전해요.';
   $('res-confetti2').classList.toggle('on', md[2] === 'gold');
   G.revI = 0; gReview();
-  postRec(3, { sc: Math.round(G.score) });
+  { const rec = { sc: Math.round(G.score) }; if (!G.bad) rec.s = rec.sc; postRec(3, rec); }   // 잘못 누른 적이 없으면 안전왕 점수
   show('scr-gend'); blip(660, 990, 0.15, 'triangle', 0.2); blip(990, 1320, 0.2, 'triangle', 0.18, 0.12);
 }
 function gBat(w) { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0; }   // 받침이 있는 말인지
@@ -3229,25 +3229,48 @@ document.querySelectorAll('#st-card .eback').forEach(b => b.addEventListener('cl
 $('who-chg').addEventListener('click', () => entShow('ent-home'));
 let recNoteT = 0;
 function recNote(msg) { const e = $('recNote'); e.textContent = msg; e.classList.add('on'); clearTimeout(recNoteT); recNoteT = setTimeout(() => e.classList.remove('on'), 3200); }
-// 한 판 기록을 반 순위판에 보내요. 이 폰의 가장 좋은 기록보다 나아졌을 때만 바꿔요
+// 한 판 기록을 반 순위판에 보내요. 이 폰의 가장 좋은 기록보다 나아졌을 때만 바꾸고, 끝나면 우리 반에서 내 순위를 보여 줘요
+const STN = [null, '스케이트장', '스키장', '안전요원'];
 async function postRec(stage, rec) {
+  const box = $(stage === 3 ? 'ge-myrank' : 'res-myrank'); if (box) { box.innerHTML = ''; box.classList.remove('on'); }
   if (!CL.on || !CL.code || !CL.num) return;
   const url = DBU + CL.code + '/p/' + CL.num + '/' + CL.dev + '.json';
   try {
     const r0 = await fetch(url, { cache: 'no-store' }); if (!r0.ok) throw new Error('net');
     const cur = (await r0.json()) || {}, key = 's' + stage, old = cur[key] || null;
     let nw = old ? Object.assign({}, old) : null, better = false;
-    if (stage === 3) { if (!old || rec.sc > old.sc) { nw = { sc: rec.sc }; better = true; } }
-    else {
+    if (stage === 3) {
+      if (!old || old.sc === undefined || rec.sc > old.sc) { nw = Object.assign(nw || {}, { sc: rec.sc }); better = true; }
+      if (rec.s !== undefined && (nw.s === undefined || rec.s > nw.s)) { nw.s = rec.s; better = true; }
+    } else {
       if (!old || old.b === undefined || rec.b < old.b) { nw = Object.assign(nw || {}, { b: rec.b, f: rec.f, m: rec.m }); better = true; }
-      if (rec.s !== undefined && (!nw.s && nw.s !== 0 || rec.s < nw.s)) { nw.s = rec.s; better = true; }
+      if (rec.s !== undefined && (nw.s === undefined || rec.s < nw.s)) { nw.s = rec.s; better = true; }
     }
-    if (!better && cur.nk === CL.nick) return;
-    const body = Object.assign({}, cur, { nk: CL.nick, at: { '.sv': 'timestamp' } }); body[key] = nw;
-    const r = await fetch(url, { method: 'PUT', body: JSON.stringify(body) });
-    if (!r.ok) throw new Error('save');
-    if (better) recNote(stage === 3 ? '🏆 새 기록! 반 순위판에 올렸어요' : rec.s !== undefined ? '🛡 안전 완주! 반 순위판에 올렸어요' : '🏆 새 기록! 반 순위판에 올렸어요');
+    if (better || cur.nk !== CL.nick) {
+      const body = Object.assign({}, cur, { nk: CL.nick, at: { '.sv': 'timestamp' } }); body[key] = nw;
+      const r = await fetch(url, { method: 'PUT', body: JSON.stringify(body) });
+      if (!r.ok) throw new Error('save');
+      if (better) recNote(rec.s !== undefined ? '🛡 안전왕 기록! 반 순위판에 올렸어요' : '🏆 새 기록! 반 순위판에 올렸어요');
+    }
+    showMyRank(stage, rec.s !== undefined, box);
   } catch (e) { recNote('📶 인터넷이 안 돼서 기록을 못 보냈어요'); }
+}
+// 우리 반 모두의 기록을 번호별로 모아서 내 자리를 세요 (같은 기록이면 같은 등수)
+async function showMyRank(stage, safe, box) {
+  if (!box) return;
+  const r = await fetch(DBU + CL.code + '/p.json', { cache: 'no-store' }); if (!r.ok) return;
+  const all = (await r.json()) || {}, k = 's' + stage, best = {};
+  Object.entries(all).forEach(([n, devs]) => Object.values(devs || {}).forEach(d => {
+    const x = d && d[k]; if (!x) return; const c = best[n] || (best[n] = {});
+    if (stage === 3) { if (typeof x.sc === 'number' && (c.b === undefined || x.sc > c.b)) c.b = x.sc; if (typeof x.s === 'number' && (c.s === undefined || x.s > c.s)) c.s = x.s; }
+    else { if (typeof x.b === 'number' && (c.b === undefined || x.b < c.b)) c.b = x.b; if (typeof x.s === 'number' && (c.s === undefined || x.s < c.s)) c.s = x.s; }
+  }));
+  const f = safe ? 's' : 'b', mine = best[CL.num] && best[CL.num][f]; if (mine === undefined) return;
+  const vals = Object.values(best).map(c => c[f]).filter(v => v !== undefined);
+  const rank = 1 + vals.filter(v => stage === 3 ? v > mine : v < mine).length;
+  const tip = stage === 3 ? '잘못 누르지 않고 끝내면 🛡 안전왕에 올라가요' : '안 넘어지고 깃발을 다 모으면 🛡 안전왕에 올라가요';
+  box.innerHTML = '<b>🏫 우리 반 ' + STN[stage] + (safe ? ' 🛡 안전왕 ' : ' ⚡ 기록 순위 ') + '<em>' + rank + '등</em> / ' + vals.length + '명</b>' + (safe ? '' : '<small>' + tip + '</small>');
+  box.classList.add('on');
 }
 (function entStart() {
   const m = location.search.match(/[?&]c=([A-Za-z0-9]{4})/), q = m ? m[1].toUpperCase() : '';
@@ -3275,6 +3298,6 @@ window.__g = {
   S, P, inp, FLAGS, START, THREE, camera, scene, renderer, friends, ringNPCs, beginners, gateNPCs,
   step(sec) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) tick(1 / 60); },
   advance(sec) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) tick(1 / 60); render(); },
-  G, GC, gCamReset, titleLocks, CL, entShow, postRec, endingsSeen, raceRows, raceLoser, safeSpeed, NF, flagList: () => FL.slice(0, NF()), RINK_FIN, renderResult, hitCones, zoneInfo, tap: (x, y) => gTapAt(x, y), get pool() { return G.pool; }, skiFlagPool,
+  G, GC, gCamReset, titleLocks, CL, entShow, postRec, showMyRank, endingsSeen, raceRows, raceLoser, safeSpeed, NF, flagList: () => FL.slice(0, NF()), RINK_FIN, renderResult, hitCones, zoneInfo, tap: (x, y) => gTapAt(x, y), get pool() { return G.pool; }, skiFlagPool,
   render, resetRun, setLevel, enterLevel, crash, liftScene, toast, say, startRunN, enterShelter, goHome, randomizeFlags, finish, sdRR, BEGIN, ROUGH, KIOSK, skiNPCs, skiBeg, skiKids, skiSit, skiCrowd, dasher, SKI, HUT, KIDS, CLOSED, skiZc, skiY, skiTrees, SKI_GATES, rinkFlagPool, finG, CRSD, get LV() { return LV; }
 };

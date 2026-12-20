@@ -711,6 +711,13 @@ canvas.gshake{animation:gShake .28s linear}
 #recNote{position:fixed;left:50%;top:10px;transform:translate(-50%,-140%);z-index:60;background:#fff;border-radius:24px;padding:9px 20px;font-weight:900;font-size:18px;color:#3c3347;box-shadow:0 6px 16px rgba(90,130,160,.35);transition:transform .35s;pointer-events:none;white-space:nowrap}
 #recNote.on{transform:translate(-50%,0)}
 @media (max-height:520px){#num-grid button{height:40px;font-size:20px}#num-grid{gap:6px}#scr-story .eq{font-size:20px}#scr-story .ebtn{padding:10px;font-size:20px}.erow input{font-size:26px}}
+/* 결과 화면: 우리 반에서 내 순위 */
+.myrank{display:none;margin:8px auto 2px;padding:7px 16px;border-radius:18px;background:#eaf5fd;border:3px solid #b9d4e8;color:#2f6a95;width:max-content;max-width:100%;text-align:center}
+.myrank.on{display:block}
+.myrank b{display:block;font-size:19px;font-weight:900}
+.myrank em{font-style:normal;font-size:24px;color:#e08a00}
+.myrank small{display:block;font-size:14px;font-weight:800;color:#5b86a8;margin-top:2px}
+@media (max-height:520px){.myrank{margin:5px auto 0;padding:4px 12px}.myrank b{font-size:16px}.myrank em{font-size:20px}.myrank small{font-size:12px}}
 /* 첫 화면 단계 단추: 열린 단추는 같은 색, 다음에 할 단계는 반짝, 잠긴 단추는 회색 🔒 */
 #scr-story .bigbtn.stg{display:block;width:100%;font-size:20px;padding:11px;margin-top:10px;background:#4aa8e8;box-shadow:0 6px 0 #2f86c0}
 #scr-story .bigbtn.stg.next{animation:shPulse 1.4s ease-in-out infinite}
@@ -893,6 +900,7 @@ canvas.gshake{animation:gShake .28s linear}
         <div class="stars" id="end-badges"></div>
       </div>
     </div>
+    <div class="myrank" id="res-myrank"></div>
     <div id="end-body"></div>
     <div id="end-learn" class="hidden"></div>
     <button class="bigbtn" id="btn-ski" style="display:none">⛷ 스키장으로 가기 →</button>
@@ -937,6 +945,7 @@ canvas.gshake{animation:gShake .28s linear}
   </div>
   <div id="ge-parts"></div>
   <div id="ge-rev"></div>
+  <div class="myrank" id="ge-myrank"></div>
   <div id="ge-body"></div>
   <div class="ge-btns"><button class="bigbtn" id="ge-again">다시 하기</button><button class="bigbtn" id="ge-final" style="background:#5b8def;box-shadow:0 6px 0 #3f68bf">오늘의 안전 약속 ✓</button><button class="bigbtn gray" id="ge-title">처음 화면으로</button></div>
 </div></div>

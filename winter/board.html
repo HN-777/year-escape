@@ -31,18 +31,15 @@ button{font-family:inherit;cursor:pointer}
 
 /* 순위판 */
 #live{display:flex;flex-direction:column;padding:1.4vh 1.6vw 1.6vh;gap:1.2vh}
-#top{display:flex;align-items:center;gap:1.4vw;min-height:9vh}
-#top .ttl{display:flex;flex-direction:column;line-height:1.05}
-#top .ttl b{font-size:clamp(20px,3.6vh,44px);font-weight:900;color:#fff;-webkit-text-stroke:clamp(3px,.5vh,7px) var(--blue);paint-order:stroke fill}
-#top .ttl span{font-size:clamp(14px,2.1vh,26px);font-weight:900;color:var(--blue2);margin-top:.4vh}
-#prog{flex:1;display:flex;align-items:center;gap:.8vw;background:rgba(255,255,255,.75);border-radius:2vh;padding:1vh 1.2vw;box-shadow:0 .5vh 1.6vh rgba(70,120,170,.18)}
-#prog .lab{font-size:clamp(13px,1.9vh,22px);font-weight:900;color:var(--soft);white-space:nowrap}
-.pseg{flex:1;display:flex;flex-direction:column;gap:.5vh}
-.pseg .pt{display:flex;justify-content:space-between;font-size:clamp(14px,2.5vh,30px);font-weight:900}
-.pseg .pt em{font-style:normal;color:var(--blue2)}
-.pbar{height:1.4vh;min-height:8px;border-radius:1vh;background:#e2eef7;overflow:hidden}
-.pbar i{display:block;height:100%;width:0;border-radius:1vh;background:linear-gradient(90deg,#7fd0ff,var(--blue));transition:width 1s}
-.parr{font-size:clamp(14px,2.2vh,26px);color:#9fc2dc;font-weight:900}
+#top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1.4vw;min-height:11vh}
+#top .ttl{display:flex;flex-direction:column;line-height:1.1}
+#top .ttl b{font-size:clamp(16px,2.8vh,34px);font-weight:900;color:#fff;-webkit-text-stroke:clamp(3px,.45vh,6px) var(--blue);paint-order:stroke fill}
+#top .ttl span{font-size:clamp(13px,2vh,24px);font-weight:900;color:var(--blue2);margin-top:.3vh}
+.king{display:flex;flex-direction:column;align-items:center;line-height:1}
+.king b{font-size:clamp(34px,8vh,96px);font-weight:900;color:#fff7d1;-webkit-text-stroke:clamp(4px,.9vh,11px) #d99a00;paint-order:stroke fill;text-shadow:0 .7vh 0 rgba(160,110,0,.3);letter-spacing:.3vw}
+.king span{margin-top:.8vh;font-size:clamp(14px,2.4vh,30px);font-weight:900;color:#a8740a}
+.tr{display:flex;justify-content:flex-end;align-items:center;gap:1vw}
+#pvBar{align-self:center;background:#fff3c4;color:#9a6a00;border:.3vh solid #ffd75e;border-radius:2vh;padding:.5vh 2vw;font-size:clamp(15px,2.4vh,30px);font-weight:900}
 #mini{display:flex;align-items:center;gap:.6vw;background:#fff;border-radius:1.6vh;padding:.6vh .8vw;box-shadow:0 .5vh 1.6vh rgba(70,120,170,.18);border:0;color:var(--ink)}
 #miniQr{width:8vh;height:8vh}
 #miniQr canvas,#miniQr img{width:100%!important;height:100%!important}
@@ -57,9 +54,8 @@ button{font-family:inherit;cursor:pointer}
 .col::before{content:"";position:absolute;left:-30%;top:-40%;width:60%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:rotate(18deg);pointer-events:none}
 .ch{display:flex;align-items:center;justify-content:center;gap:.8vw;font-size:clamp(22px,4.2vh,50px);font-weight:900}
 .ch .ic{font-size:clamp(28px,5vh,60px)}
-.crown{display:flex;justify-content:center;align-items:baseline;gap:.6vw;margin-top:.2vh}
-.crown b{font-size:clamp(20px,4vh,48px);font-weight:900;color:#b57d00;text-shadow:0 .3vh 0 rgba(255,201,77,.45)}
-.crown small{font-size:clamp(13px,2.3vh,28px);font-weight:800;color:var(--soft)}
+.arr{display:flex;justify-content:center;margin-top:.4vh}
+.arr span{background:rgba(255,255,255,.85);border-radius:2vh;padding:.3vh 1.2vw;font-size:clamp(14px,2.5vh,30px);font-weight:900;color:var(--blue2)}
 .pod{flex:1;display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:stretch;gap:.6vw;margin-top:1vh;min-height:0}
 .spot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:100%}
 .who{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:.8vh;min-width:0;max-width:100%}
@@ -124,6 +120,7 @@ button{font-family:inherit;cursor:pointer}
 .tfoot{display:flex;flex-wrap:wrap;gap:1vw;justify-content:center;margin-top:1.8vh}
 .tfoot .big{font-size:clamp(16px,2.6vh,30px);padding:1vh 2.4vw}
 .tfoot .big.gray{background:#9fb4c5;box-shadow:0 .8vh 0 #7c93a6}
+.tfoot .big.pv{background:#ffc94d;color:#6b4a00;box-shadow:0 .8vh 0 #d9a21c}
 .tfoot .big.red{background:#ff7a70;box-shadow:0 .8vh 0 #d4564d}
 .tnote{text-align:center;font-size:clamp(15px,2.3vh,26px);font-weight:800;color:var(--soft);margin:.6vh 0 1.2vh}
 #qbig{background:#fff;border-radius:3vh;padding:3vh;display:flex;flex-direction:column;align-items:center;gap:1vh}
@@ -134,7 +131,7 @@ button{font-family:inherit;cursor:pointer}
 @media (max-aspect-ratio:1/1){
  html,body{overflow:auto}
  #live{position:static;min-height:100%}
- #top{flex-wrap:wrap}#prog{order:3;flex-basis:100%}
+ #top{grid-template-columns:1fr;justify-items:center}.tr{justify-content:center}
  #cols{grid-template-columns:1fr}
  .col{min-height:46vh}
  .r1 .block{height:9vh}.r2 .block{height:6vh}.r3 .block{height:4.5vh}
@@ -161,17 +158,14 @@ button{font-family:inherit;cursor:pointer}
 
 <section id="live" class="view" hidden>
   <div id="top">
-    <div class="ttl"><b>씽씽! 안전한 겨울 놀이</b><span>🏆 우리 반 순위판</span></div>
-    <div id="prog"><span class="lab">도착한 친구</span>
-      <div class="pseg"><div class="pt"><span>⛸ 스케이트장</span><em id="pc1">0명</em></div><div class="pbar"><i id="pb1"></i></div></div>
-      <span class="parr">▶</span>
-      <div class="pseg"><div class="pt"><span>🎿 스키장</span><em id="pc2">0명</em></div><div class="pbar"><i id="pb2"></i></div></div>
-      <span class="parr">▶</span>
-      <div class="pseg"><div class="pt"><span>🦺 안전요원</span><em id="pc3">0명</em></div><div class="pbar"><i id="pb3"></i></div></div>
+    <div class="ttl"><b>씽씽! 안전한 겨울 놀이</b><span>우리 반 순위판</span></div>
+    <div class="king"><b>🛡 안전왕</b><span>넘어지지 않고 끝까지 해낸 친구</span></div>
+    <div class="tr">
+      <button id="mini" title="QR 크게 보기"><div id="miniQr"></div><span>들어오기<b id="miniCode"></b></span></button>
+      <button id="gear" aria-label="선생님 칸 (3초 누르기)">⚙<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="25"/></svg></button>
     </div>
-    <button id="mini" title="QR 크게 보기"><div id="miniQr"></div><span>들어오기<b id="miniCode"></b></span></button>
-    <button id="gear" aria-label="선생님 칸 (3초 누르기)">⚙<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="25"/></svg></button>
   </div>
+  <div id="pvBar" hidden>👀 미리보기 중이에요 · 진짜 기록이 아니에요</div>
   <div id="cols">
     <div class="col" data-s="1"></div>
     <div class="col" data-s="2"></div>
@@ -191,7 +185,7 @@ button{font-family:inherit;cursor:pointer}
 const DB = "https://ssing-winter-game-default-rtdb.asia-southeast1.firebasedatabase.app/c/";
 const TS = { ".sv": "timestamp" };
 const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_RE = /^[A-HJ-NP-Z2-9]{4}$/, KEY = "ssw_board";
-const ST = [null, { ic: "⛸", nm: "스케이트장", crown: "🛡 안전왕", rule: "안 넘어지고 · 깃발 다" }, { ic: "🎿", nm: "스키장", crown: "🛡 안전왕", rule: "안 넘어지고 · 깃발 다" }, { ic: "🦺", nm: "안전요원", crown: "🛡 안전요원왕", rule: "점수가 가장 높은 친구" }];
+const ST = [null, { ic: "⛸", nm: "스케이트장", fast: "⚡ 가장 빠른 기록", rule: "🛡 안 넘어지고 깃발 다 · 빠른 순서" }, { ic: "🎿", nm: "스키장", fast: "⚡ 가장 빠른 기록", rule: "🛡 안 넘어지고 깃발 다 · 빠른 순서" }, { ic: "🦺", nm: "안전요원", fast: "⚡ 가장 높은 점수", rule: "🛡 잘못 누르지 않은 친구 · 높은 점수 순서" }];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sec = t => (Math.round(t * 10) / 10).toFixed(1) + "초";
@@ -255,63 +249,64 @@ function openLive() {
 }
 
 // ---------- 번호별로 모으기 ----------
-function people() {
-  const out = [];
-  Object.entries(P || {}).forEach(([n, devs]) => {
+// b = 가장 좋은 기록(1·2단계는 빠른 시간, 3단계는 높은 점수), s = 🛡 안전왕 기록(안 넘어지고 깃발 다 / 잘못 누르지 않음)
+const better = (k, x, y) => k === 3 ? x > y : x < y;
+const cmp = k => (a, b) => (k === 3 ? b - a : a - b);
+const fmt = (k, v) => k === 3 ? v + "점" : sec(v);
+let PV = null;   // 미리보기 가짜 기록 (저장하지 않아요)
+const view = () => PV ? PV : { P, H };
+function people(D) {
+  D = D || view(); const out = [];
+  Object.entries(D.P || {}).forEach(([n, devs]) => {
     if (!devs || typeof devs !== "object") return;
     const list = Object.entries(devs).filter(([, r]) => r && typeof r === "object");
     if (!list.length) return;
     list.sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
     const p = { n: +n, nick: String(list[0][1].nk || ""), warn: list.length > 1, devs: list, s: [null, null, null, null] };
-    list.forEach(([, r]) => {
-      [1, 2].forEach(k => { const x = r["s" + k]; if (!x || typeof x.b !== "number") return; const c = p.s[k] || (p.s[k] = {});
-        if (c.b === undefined || x.b < c.b) { c.b = x.b; c.f = x.f || 0; c.m = x.m || 0; c.nb = String(r.nk || ""); }
-        if (typeof x.s === "number" && (c.s === undefined || x.s < c.s)) { c.s = x.s; c.ns = String(r.nk || ""); } });
-      const g = r.s3; if (g && typeof g.sc === "number") { const c = p.s[3] || (p.s[3] = {}); if (c.sc === undefined || g.sc > c.sc) { c.sc = g.sc; c.ns = String(r.nk || ""); } }
-    });
+    list.forEach(([, r]) => [1, 2, 3].forEach(k => {
+      const x = r["s" + k]; if (!x) return; const bv = k === 3 ? x.sc : x.b; if (typeof bv !== "number") return;
+      const c = p.s[k] || (p.s[k] = {}), nk = String(r.nk || "");
+      if (c.b === undefined || better(k, bv, c.b)) { c.b = bv; c.f = x.f || 0; c.m = x.m || 0; c.nb = nk; }
+      if (typeof x.s === "number" && (c.s === undefined || better(k, x.s, c.s))) { c.s = x.s; c.ns = nk; }
+    }));
     out.push(p);
   });
   return out;
 }
 // 이름표: 그 기록을 낸 폰의 별명 (같은 번호를 폰 2대에서 쓰면 ⚠)
-const label = (p, nk) => { nk = nk === undefined ? p.nick : nk; return (p.warn ? "<em title=\"폰 2대에서 같은 번호\">⚠</em>" : "") + esc(p.n + "번" + (nk && !H[p.n] ? " " + nk : "")); };
-const podNick = (p, k) => k === 3 ? p.s[3].ns : p.s[k].ns;
+const label = (p, nk) => { nk = nk === undefined ? p.nick : nk; return (p.warn ? "<em title=\"폰 2대에서 같은 번호\">⚠</em>" : "") + esc(p.n + "번" + (nk && !view().H[p.n] ? " " + nk : "")); };
 function ranks(ps, k) {
-  if (k === 3) { const l = ps.filter(p => p.s[3]).sort((a, b) => b.s[3].sc - a.s[3].sc || a.n - b.n); return { pod: l, fast: null, all: l }; }
-  const has = ps.filter(p => p.s[k] && p.s[k].b !== undefined);
-  const pod = has.filter(p => p.s[k].s !== undefined).sort((a, b) => a.s[k].s - b.s[k].s || a.n - b.n);
-  const fast = has.slice().sort((a, b) => a.s[k].b - b.s[k].b || a.n - b.n)[0] || null;
-  const all = pod.concat(has.filter(p => p.s[k].s === undefined).sort((a, b) => a.s[k].b - b.s[k].b || a.n - b.n));
-  return { pod, fast, all };
+  const has = ps.filter(p => p.s[k] && p.s[k].b !== undefined), c = cmp(k);
+  const pod = has.filter(p => p.s[k].s !== undefined).sort((a, b) => c(a.s[k].s, b.s[k].s) || a.n - b.n);
+  const fast = has.slice().sort((a, b) => c(a.s[k].b, b.s[k].b) || a.n - b.n)[0] || null;
+  const all = pod.concat(has.filter(p => p.s[k].s === undefined).sort((a, b) => c(a.s[k].b, b.s[k].b) || a.n - b.n));
+  return { pod, fast, all, n: has.length };
 }
-const val = (p, k) => k === 3 ? p.s[3].sc + "점" : sec(p.s[k].s);
 
 // ---------- 그리기 ----------
 function draw() {
   if ($("#live").hidden) return;
-  const ps = people(), joined = ps.length;
-  [1, 2, 3].forEach(k => { const c = ps.filter(p => p.s[k]).length; $("#pc" + k).textContent = c + "명"; $("#pb" + k).style.width = (joined ? 100 * c / Math.max(joined, 1) : 0) + "%"; });
-  const best = {}, news = [];
+  const ps = people(), best = {}, news = [];
+  $("#pvBar").hidden = !PV;
   [1, 2, 3].forEach(k => {
     const R = ranks(ps, k), col = document.querySelector('.col[data-s="' + k + '"]'), S = ST[k];
     const spot = (i, cls2) => { const p = R.pod[i]; const med = ["🥇", "🥈", "🥉"][i];
-      return '<div class="spot ' + cls2 + (p ? '' : ' empty') + '" data-k="' + k + '" data-i="' + i + '"><div class="curtain"></div><div class="who"><div class="med">' + med + '</div><div class="nm">' + (p ? label(p, podNick(p, k)) : "?") + '</div>' + (p ? '<div class="tm">' + val(p, k) + '</div>' : '') + '</div><div class="block">' + (i + 1) + '</div></div>'; };
-    let html = '<div class="ch"><span class="ic">' + S.ic + '</span>' + S.nm + '</div><div class="crown"><b>' + S.crown + '</b><small>' + S.rule + '</small></div>';
-    if (!R.all.length) html += '<div class="none">아직 기록이 없어요<br>' + (k === 3 ? '🦺 첫 안전요원을 기다려요' : '🛡 안 넘어지고 깃발을 다 모으면<br>시상대에 올라가요') + '</div>';
-    else html += '<div class="pod">' + spot(1, "r2") + spot(0, "r1") + spot(2, "r3") + '</div>';
-    if (k !== 3 && R.fast) html += '<div class="fast" data-k="' + k + '"><div class="curtain"></div><span class="k">⚡ 가장 빠른 기록</span><span>' + label(R.fast, R.fast.s[k].nb) + ' · ' + sec(R.fast.s[k].b) + (R.fast.s[k].f ? ' <i>💥' + R.fast.s[k].f + '</i>' : '') + (R.fast.s[k].m ? ' <i>🚩' + R.fast.s[k].m + '</i>' : '') + '</span></div>';
-    else if (k === 3 && R.all.length) html += '<div class="fast"><span class="k">👥 도전한 친구</span><span>' + R.all.length + '명</span></div>';
+      return '<div class="spot ' + cls2 + (p ? '' : ' empty') + '" data-k="' + k + '" data-i="' + i + '"><div class="curtain"></div><div class="who"><div class="med">' + med + '</div><div class="nm">' + (p ? label(p, p.s[k].ns) : "?") + '</div>' + (p ? '<div class="tm">' + fmt(k, p.s[k].s) + '</div>' : '<div class="tm">&nbsp;</div>') + '</div><div class="block">' + (i + 1) + '</div></div>'; };
+    let html = '<div class="ch"><span class="ic">' + S.ic + '</span>' + S.nm + ' 부문</div><div class="arr"><span>🏁 ' + R.n + '명 도착</span></div>';
+    html += '<div class="pod">' + spot(1, "r2") + spot(0, "r1") + spot(2, "r3") + '</div>';
+    const F = R.fast;
+    html += '<div class="fast" data-k="' + k + '"><div class="curtain"></div><span class="k">' + S.fast + '</span><span>' + (F ? label(F, F.s[k].nb) + ' · ' + fmt(k, F.s[k].b) + (F.s[k].f ? ' <i>💥' + F.s[k].f + '</i>' : '') + (F.s[k].m ? ' <i>🚩' + F.s[k].m + '</i>' : '') : '<i>아직 없어요</i>') + '</span></div>';
     col.innerHTML = html;
     // 새 기록 찾기 (처음 열 때는 조용히)
-    best[k] = { pod: R.pod.slice(0, 3).map(p => p.n + ":" + (k === 3 ? p.s[3].sc : p.s[k].s)), fast: R.fast ? R.fast.n + ":" + R.fast.s[k].b : "", each: {} };
-    ps.forEach(p => { if (p.s[k]) best[k].each[p.n] = k === 3 ? p.s[3].sc : (p.s[k].s !== undefined ? "s" + p.s[k].s : "") + "|" + p.s[k].b; });
+    best[k] = { pod: R.pod.slice(0, 3).map(p => p.n + ":" + p.s[k].s), fast: F ? F.n + ":" + F.s[k].b : "", each: {} };
+    ps.forEach(p => { if (p.s[k]) best[k].each[p.n] = p.s[k].s + "|" + p.s[k].b; });
     if (prevBest && !first) {
-      R.pod.slice(0, 3).forEach((p, i) => { const id = p.n + ":" + (k === 3 ? p.s[3].sc : p.s[k].s); if (!prevBest[k].pod.includes(id)) col.querySelector('.spot[data-i="' + i + '"]') && celebrate(col.querySelector('.spot[data-i="' + i + '"]')); });
-      if (R.fast && best[k].fast !== prevBest[k].fast) { const f = col.querySelector(".fast"); if (f) celebrate(f, true); }
+      R.pod.slice(0, 3).forEach((p, i) => { if (!prevBest[k].pod.includes(p.n + ":" + p.s[k].s)) { const el = col.querySelector('.spot[data-i="' + i + '"]'); if (el) celebrate(el); } });
+      if (F && best[k].fast !== prevBest[k].fast) { const f = col.querySelector(".fast"); if (f) celebrate(f, true); }
       ps.forEach(p => { if (p.s[k] && best[k].each[p.n] !== prevBest[k].each[p.n]) news.push([p, k]); });
     }
   });
-  if (news.length) { const [p, k] = news[news.length - 1]; toast("🎉 " + p.n + "번" + (p.nick && !H[p.n] ? " " + p.nick : "") + " · " + ST[k].nm + " 새 기록!"); }
+  if (news.length) { const [p, k] = news[news.length - 1]; toast("🎉 " + p.n + "번" + (p.nick && !view().H[p.n] ? " " + p.nick : "") + " · " + ST[k].nm + " 새 기록!"); }
   prevBest = best; first = false;
   if (!$("#pop").hidden && popK) fillPop(popK, true);
   if (!$("#tp").hidden) fillTeacher();
@@ -324,17 +319,42 @@ function celebrate(el, small) {
 let toastT = 0;
 function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), 4200); }
 
+// ---------- 미리보기: 가짜 기록 20명 (저장하지 않아요) ----------
+function fakeData() {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const NK = ["번개", "눈사람", "펭귄", "얼음공주", "스키왕", "씽씽이", "", "곰돌이", "별빛", "눈꽃", "하늘", "", "콩떡", "호떡", "다람쥐", "감자", "썰매", "털모자", "", "토끼"];
+  const nums = Array.from({ length: 35 }, (_, i) => i + 1).sort(() => rnd() - .5).slice(0, 20), P2 = {};
+  nums.forEach((n, i) => {
+    const r = { nk: NK[i], at: i };
+    const race = (lo) => { const b = Math.round((lo + rnd() * 30) * 10) / 10, x = { b, f: 0, m: 0 };
+      if (rnd() < .45) x.s = b; else { x.f = 1 + Math.floor(rnd() * 3); x.m = Math.floor(rnd() * 2); if (rnd() < .4) x.s = Math.round((b + 3 + rnd() * 10) * 10) / 10; } return x; };
+    r.s1 = race(46); if (i < 14) r.s2 = race(70);
+    if (i < 9) { const sc = 60 + Math.floor(rnd() * 100); r.s3 = { sc }; if (rnd() < .55) r.s3.s = sc; else if (rnd() < .5) r.s3.s = Math.max(0, sc - 10 - Math.floor(rnd() * 30)); }
+    P2[n] = { fake0: r };
+  });
+  return { P: P2, H: {} };
+}
+let pvT = 0;
+function setPreview(on) {
+  clearTimeout(pvT); PV = on ? fakeData() : null; first = true; draw();
+  if (on) pvT = setTimeout(() => {   // 새 기록이 나오면 어떻게 보이는지 한 번 보여 줘요
+    if (!PV) return; const ps = people(), R = ranks(ps, 1), w = R.pod[1] || R.pod[0]; if (!w) return;
+    const d = PV.P[w.n].fake0; d.s1.s = Math.round((R.pod[0].s[1].s - 1.5) * 10) / 10; d.s1.b = Math.min(d.s1.b, d.s1.s); draw();
+  }, 2500);
+}
+
 // ---------- 전체 순위 (밖을 누르거나 10초 뒤 닫혀요) ----------
 let popK = 0, popT = 0;
 function fillPop(k, keep) {
   const R = ranks(people(), k), S = ST[k];
-  $("#popT").innerHTML = S.ic + " " + S.nm + " 전체 순위<small>" + (k === 3 ? "점수가 높은 순서" : "🛡 안전 완주가 먼저 · 그다음 빠른 순서") + "</small>";
+  $("#popT").innerHTML = S.ic + " " + S.nm + " 부문 전체 순위<small>" + S.rule + " · 그다음 " + (k === 3 ? "점수 순서" : "빠른 순서") + "</small>";
   const n = R.all.length; $("#full").style.setProperty("--cols", n > 16 ? 3 : n > 6 ? 2 : 1);
   $("#full").innerHTML = n ? R.all.map((p, i) => {
-    const x = p.s[k], safe = k !== 3 && x.s !== undefined, rk = safe ? R.pod.indexOf(p) : -1;
+    const x = p.s[k], safe = x.s !== undefined, rk = safe ? R.pod.indexOf(p) : -1;
     const medal = rk >= 0 && rk < 3 ? ["🥇", "🥈", "🥉"][rk] : (i + 1) + "등";
-    return '<div class="row' + (safe ? ' safe' : '') + (rk >= 0 && rk < 3 ? ' g' + (rk + 1) : '') + '"><span class="rk">' + medal + '</span><span class="rn">' + label(p, k === 3 || safe ? podNick(p, k) : x.nb) + '</span>' +
-      (k === 3 ? '<span class="rt">' + x.sc + '점</span>' : safe ? '<span class="bd">🛡</span><span class="rt">' + sec(x.s) + '</span>' : '<span class="bd">' + (x.f ? '💥' + x.f + ' ' : '') + (x.m ? '🚩' + x.m : '') + '</span><span class="rt">' + sec(x.b) + '</span>') + '</div>';
+    const bad = k === 3 ? '❌ 잘못 누름' : (x.f ? '💥' + x.f + ' ' : '') + (x.m ? '🚩' + x.m : '');
+    return '<div class="row' + (safe ? ' safe' : '') + (rk >= 0 && rk < 3 ? ' g' + (rk + 1) : '') + '"><span class="rk">' + medal + '</span><span class="rn">' + label(p, safe ? x.ns : x.nb) + '</span>' +
+      (safe ? '<span class="bd">🛡</span><span class="rt">' + fmt(k, x.s) + '</span>' : '<span class="bd">' + bad + '</span><span class="rt">' + fmt(k, x.b) + '</span>') + '</div>';
   }).join("") : '<div class="none">아직 기록이 없어요</div>';
   if (!keep) { const b = $("#tbar i"); b.classList.remove("run"); b.style.width = "100%"; void b.offsetWidth; b.classList.add("run"); b.style.width = "0"; }
 }
@@ -361,7 +381,7 @@ async function teach(update) {
 }
 function openTeacher() { confirmWhat = ""; $("#tp").hidden = false; fillTeacher(); }
 function fillTeacher() {
-  const ps = people().sort((a, b) => a.n - b.n), can = !!(cls && cls.k);
+  const ps = people({ P, H }).sort((a, b) => a.n - b.n), can = !!(cls && cls.k);
   $("#tnote").textContent = can ? "별명이 이상하면 [가리기]를 눌러요. 번호만 보여요." : "이 컴퓨터에서 만든 반이 아니라서 바꿀 수 없어요.";
   $("#tgrid").innerHTML = ps.map(p => {
     const nick = p.nick ? (H[p.n] ? "<s>" + esc(p.nick) + "</s>" : esc(p.nick)) : "(별명 없음)";
@@ -375,7 +395,7 @@ function fillTeacher() {
   const f = $("#tfoot");
   if (confirmWhat === "clear") f.innerHTML = '<div class="tnote" style="flex-basis:100%">우리 반 기록을 모두 지울까요? 되돌릴 수 없어요.</div><button class="big red" data-act="clear2">🧹 모두 지우기</button><button class="big gray" data-act="no">아니요</button>';
   else if (confirmWhat === "new") f.innerHTML = '<div class="tnote" style="flex-basis:100%">새 반을 만들면 새 QR이 생겨요. 지금 반 기록은 이 칠판에서 안 보여요.</div><button class="big pink" data-act="new2">🏫 새 반 만들기</button><button class="big gray" data-act="no">아니요</button>';
-  else f.innerHTML = (can ? '<button class="big red" data-act="clear">🧹 기록 지우기</button>' : '') + '<button class="big pink" data-act="new">🏫 새 반 만들기</button><button class="big gray" data-act="qr">📷 QR 첫 화면</button><button class="big" data-act="close">닫기</button>';
+  else f.innerHTML = (can ? '<button class="big red" data-act="clear">🧹 기록 지우기</button>' : '') + '<button class="big pv" data-act="pv">' + (PV ? '👀 미리보기 끝내기' : '👀 미리보기') + '</button><button class="big pink" data-act="new">🏫 새 반 만들기</button><button class="big gray" data-act="qr">📷 QR 첫 화면</button><button class="big" data-act="close">닫기</button>';
 }
 $("#tp").addEventListener("click", async e => {
   if (e.target.id === "tp") { $("#tp").hidden = true; return; }
@@ -386,9 +406,10 @@ $("#tp").addEventListener("click", async e => {
   else if (a === "clear" || a === "new") { confirmWhat = a; fillTeacher(); }
   else if (a === "no") { confirmWhat = ""; fillTeacher(); }
   else if (a === "clear2") { const u = { p: null }; Object.keys(H || {}).forEach(k => { u["h/" + k] = null; }); confirmWhat = ""; if (await teach(u)) toast("🧹 기록을 모두 지웠어요"); else toast("📶 지우지 못했어요"); fillTeacher(); }
-  else if (a === "new2") { confirmWhat = ""; $("#tp").hidden = true; if (esP) esP.close(); if (esH) esH.close(); P = {}; H = {}; cls = null; lobby(); await makeClass(); }
-  else if (a === "qr") { $("#tp").hidden = true; if (esP) esP.close(); if (esH) esH.close(); lobby(); }
+  else if (a === "new2") { PV = null; confirmWhat = ""; $("#tp").hidden = true; if (esP) esP.close(); if (esH) esH.close(); P = {}; H = {}; cls = null; lobby(); await makeClass(); }
+  else if (a === "qr") { PV = null; $("#tp").hidden = true; if (esP) esP.close(); if (esH) esH.close(); lobby(); }
   else if (a === "close") $("#tp").hidden = true;
+  else if (a === "pv") { $("#tp").hidden = true; setPreview(!PV); toast(PV ? "👀 가짜 기록으로 미리 보여 줘요" : "진짜 기록으로 돌아왔어요"); }
 });
 
 // ---------- 눈 내리기 ----------
@@ -404,7 +425,7 @@ $("#tp").addEventListener("click", async e => {
 })();
 
 lobby();
-window.__b = { people, ranks, draw, get P() { return P; }, set P(v) { P = v; }, get H() { return H; }, set H(v) { H = v; }, openLive, openPop, openTeacher, celebrate, toast, get cls() { return cls; } };
+window.__b = { setPreview, get PV() { return PV; }, people, ranks, draw, get P() { return P; }, set P(v) { P = v; }, get H() { return H; }, set H(v) { H = v; }, openLive, openPop, openTeacher, celebrate, toast, get cls() { return cls; } };
 }
 </script>
 </body>

@@ -96,6 +96,9 @@
                 },
                 "$o": {
                   ".validate": false
+                },
+                "s": {
+                  ".validate": "newData.isNumber() && newData.val() >= -99999 && newData.val() <= 999999"
                 }
               },
               "$o": {
