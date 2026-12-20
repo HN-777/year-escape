@@ -113,7 +113,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* 선생님 칸 */
 #tp .panel{width:min(94vw,1200px)}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,40vw),1fr));gap:1vh 1vw;overflow:auto;min-height:0}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,44vw),1fr));gap:1vh 1vw;overflow:auto;min-height:0}
 .tcard{display:flex;align-items:center;gap:.8vw;background:#fff;border-radius:1.6vh;padding:.8vh 1vw;font-size:clamp(15px,2.3vh,26px);font-weight:900;box-shadow:0 .3vh .8vh rgba(70,120,170,.15)}
 .tcard .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tcard s{color:#b9a7a7}
@@ -224,14 +224,18 @@ $("#mk").onclick = makeClass;
 $("#go").onclick = () => openLive();
 
 // ---------- 실시간 ----------
-function applyEv(obj, ev, merge) {
+function setPath(obj, parts, v) {
+  if (!parts.length) return (v && typeof v === "object") ? v : {};
+  if (!obj || typeof obj !== "object") obj = {};
+  let o = obj; for (let i = 0; i < parts.length - 1; i++) { if (typeof o[parts[i]] !== "object" || o[parts[i]] === null) o[parts[i]] = {}; o = o[parts[i]]; }
+  const last = parts[parts.length - 1]; if (v === null) delete o[last]; else o[last] = v;
+  return obj;
+}
+function applyEv(obj, ev, merge) {   // put: 그 자리를 바꿔요 · patch: 안의 여러 자리(“7/abc” 같은 길)를 한꺼번에 바꿔요
   let m; try { m = JSON.parse(ev.data); } catch (e) { return obj; }
   const parts = (m.path || "/").split("/").filter(Boolean);
-  if (!parts.length) { if (merge) { Object.entries(m.data || {}).forEach(([k, v]) => { if (v === null) delete obj[k]; else obj[k] = v; }); return obj; } return m.data || {}; }
-  let o = obj; for (let i = 0; i < parts.length - 1; i++) { if (typeof o[parts[i]] !== "object" || o[parts[i]] === null) o[parts[i]] = {}; o = o[parts[i]]; }
-  const last = parts[parts.length - 1];
-  if (merge) { o[last] = o[last] || {}; Object.entries(m.data || {}).forEach(([k, v]) => { if (v === null) delete o[last][k]; else o[last][k] = v; }); }
-  else if (m.data === null) delete o[last]; else o[last] = m.data;
+  if (!merge) return setPath(obj, parts, m.data);
+  Object.entries(m.data || {}).forEach(([k, v]) => { obj = setPath(obj, parts.concat(k.split("/").filter(Boolean)), v); });
   return obj;
 }
 function listen(path, set) {
