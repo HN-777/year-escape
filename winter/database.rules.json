@@ -35,18 +35,28 @@
             ".validate": false
           }
         },
+        "cfg": {
+          ".read": true,
+          "n": {
+            ".write": "newData.parent().parent().child('pf/n').val() == now && newData.parent().parent().child('pf/k').val() == root.child('c/'+$c+'/sec/k').val()",
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40 && newData.val() % 1 == 0"
+          },
+          "$o": {
+            ".validate": false
+          }
+        },
         "h": {
           ".read": true,
           "$n": {
             ".write": "newData.parent().parent().child('pf/n').val() == now && newData.parent().parent().child('pf/k').val() == root.child('c/'+$c+'/sec/k').val()",
-            ".validate": "newData.isBoolean() && $n.matches(/^([1-9]|[12][0-9]|3[0-5])$/)"
+            ".validate": "newData.isBoolean() && $n.matches(/^([1-9]|[1-3][0-9]|40)$/)"
           }
         },
         "p": {
           ".read": true,
           ".write": "!newData.exists() && newData.parent().child('pf/n').val() == now && newData.parent().child('pf/k').val() == root.child('c/'+$c+'/sec/k').val()",
           "$n": {
-            ".validate": "$n.matches(/^([1-9]|[12][0-9]|3[0-5])$/)",
+            ".validate": "$n.matches(/^([1-9]|[1-3][0-9]|40)$/)",
             "$d": {
               ".write": "root.child('c/'+$c+'/meta').exists() && (newData.exists() || (newData.parent().parent().parent().child('pf/n').val() == now && newData.parent().parent().parent().child('pf/k').val() == root.child('c/'+$c+'/sec/k').val()))",
               ".validate": "$d.matches(/^[a-z0-9]{6}$/) && newData.hasChildren(['nk','at'])",
@@ -99,6 +109,12 @@
                 },
                 "s": {
                   ".validate": "newData.isNumber() && newData.val() >= -99999 && newData.val() <= 999999"
+                },
+                "r": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+                },
+                "sr": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
                 }
               },
               "$o": {

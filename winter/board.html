@@ -121,6 +121,10 @@ button{font-family:inherit;cursor:pointer}
 .tcard small{color:var(--soft);font-size:.85em}
 .tb{border:0;border-radius:1.2vh;padding:.7vh 1vw;font-size:clamp(13px,1.9vh,22px);font-weight:900;background:#eaf3fa;color:var(--soft);white-space:nowrap}
 .tb.red{background:#ffe1e1;color:#c43c44}
+.tsize{display:flex;align-items:center;justify-content:center;gap:1vw;font-size:clamp(17px,2.8vh,32px);font-weight:900;margin:0 0 1.2vh}
+.tsize input{width:3.4em;font:inherit;text-align:center;border:.35vh solid #b9d4e8;border-radius:1.2vh;padding:.3vh .4vw;color:var(--blue)}
+.tsize .tb{font-size:clamp(15px,2.4vh,28px);padding:.8vh 1.6vw;background:var(--blue);color:#fff}
+#tsz-msg{font-size:clamp(13px,2vh,22px);color:#2b8a55;min-width:6em}
 .tfoot{display:flex;flex-wrap:wrap;gap:1vw;justify-content:center;margin-top:1.8vh}
 .tfoot .big{font-size:clamp(16px,2.6vh,30px);padding:1vh 2.4vw}
 .tfoot .big.gray{background:#9fb4c5;box-shadow:0 .8vh 0 #7c93a6}
@@ -180,7 +184,7 @@ button{font-family:inherit;cursor:pointer}
 
 <div class="ov" id="pop" hidden><div class="panel" id="popPanel"><h2 id="popT"></h2><div id="full"></div><button class="big" id="popClose">닫기</button></div></div>
 <div class="ov" id="qov" hidden><div id="qbig"><div id="qbigQr"></div><b id="qbigCode"></b></div></div>
-<div class="ov" id="tp" hidden><div class="panel"><h2>⚙ 선생님 칸</h2><div class="tnote" id="tnote"></div><div class="tgrid" id="tgrid"></div><div class="tfoot" id="tfoot"></div></div></div>
+<div class="ov" id="tp" hidden><div class="panel"><h2>⚙ 선생님 칸</h2><div class="tsize" id="tsize" hidden>👥 우리 반 인원 <input id="tsz-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off"> 명 <button class="tb" id="tsz-go">저장</button><span id="tsz-msg"></span></div><div class="tnote" id="tnote"></div><div class="tgrid" id="tgrid"></div><div class="tfoot" id="tfoot"></div></div></div>
 <div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -270,8 +274,9 @@ function people(D) {
     list.forEach(([, r]) => [1, 2, 3].forEach(k => {
       const x = r["s" + k]; if (!x) return; const bv = k === 3 ? x.sc : x.b; if (typeof bv !== "number") return;
       const c = p.s[k] || (p.s[k] = {}), nk = String(r.nk || "");
-      if (c.b === undefined || better(k, bv, c.b)) { c.b = bv; c.f = x.f || 0; c.m = x.m || 0; c.nb = nk; }
-      if (typeof x.s === "number" && (c.s === undefined || better(k, x.s, c.s))) { c.s = x.s; c.ns = nk; }
+      const br = k === 3 ? (typeof x.r === "number" ? x.r : 99) : 0, sr = k === 3 ? (typeof x.sr === "number" ? x.sr : 99) : 0;   // 안전요원: 같은 점수면 평균 잡는 시간이 짧은 쪽
+      if (c.b === undefined || better(k, bv, c.b) || (bv === c.b && br < c.br)) { c.b = bv; c.br = br; c.f = x.f || 0; c.m = x.m || 0; c.nb = nk; }
+      if (typeof x.s === "number" && (c.s === undefined || better(k, x.s, c.s) || (x.s === c.s && sr < c.sr))) { c.s = x.s; c.sr = sr; c.ns = nk; }
     }));
     out.push(p);
   });
@@ -281,9 +286,9 @@ function people(D) {
 const label = (p, nk) => { nk = nk === undefined ? p.nick : nk; return (p.warn ? "<em title=\"폰 2대에서 같은 번호\">⚠</em>" : "") + esc(p.n + "번" + (nk && !view().H[p.n] ? " " + nk : "")); };
 function ranks(ps, k) {
   const has = ps.filter(p => p.s[k] && p.s[k].b !== undefined), c = cmp(k);
-  const pod = has.filter(p => p.s[k].s !== undefined).sort((a, b) => c(a.s[k].s, b.s[k].s) || a.n - b.n);
-  const fast = has.slice().sort((a, b) => c(a.s[k].b, b.s[k].b) || a.n - b.n)[0] || null;
-  const all = pod.concat(has.filter(p => p.s[k].s === undefined).sort((a, b) => c(a.s[k].b, b.s[k].b) || a.n - b.n));
+  const pod = has.filter(p => p.s[k].s !== undefined).sort((a, b) => c(a.s[k].s, b.s[k].s) || (a.s[k].sr || 0) - (b.s[k].sr || 0) || a.n - b.n);
+  const fast = has.slice().sort((a, b) => c(a.s[k].b, b.s[k].b) || (a.s[k].br || 0) - (b.s[k].br || 0) || a.n - b.n)[0] || null;
+  const all = pod.concat(has.filter(p => p.s[k].s === undefined).sort((a, b) => c(a.s[k].b, b.s[k].b) || (a.s[k].br || 0) - (b.s[k].br || 0) || a.n - b.n));
   return { pod, fast, all, n: has.length };
 }
 
@@ -327,7 +332,7 @@ function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("o
 function fakeData() {
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const NK = ["번개", "눈사람", "펭귄", "얼음공주", "스키왕", "씽씽이", "", "곰돌이", "별빛", "눈꽃", "하늘", "", "콩떡", "호떡", "다람쥐", "감자", "썰매", "털모자", "", "토끼"];
-  const nums = Array.from({ length: 35 }, (_, i) => i + 1).sort(() => rnd() - .5).slice(0, 20), P2 = {};
+  const nums = Array.from({ length: Math.max(20, CNT) }, (_, i) => i + 1).sort(() => rnd() - .5).slice(0, 20), P2 = {};
   nums.forEach((n, i) => {
     const r = { nk: NK[i], at: i };
     const race = (lo) => { const b = Math.round((lo + rnd() * 30) * 10) / 10, x = { b, f: 0, m: 0 };
@@ -383,7 +388,20 @@ async function teach(update) {
   update.pf = { k: cls.k, n: TS };
   try { const r = await fetch(DB + cls.code + ".json", { method: "PATCH", body: JSON.stringify(update) }); return r.ok; } catch (e) { return false; }
 }
-function openTeacher() { confirmWhat = ""; $("#tp").hidden = false; fillTeacher(); }
+function openTeacher() {
+  confirmWhat = ""; $("#tp").hidden = false; fillTeacher();
+  // 12차: 우리 반 인원 (번호판에 1번~이 숫자까지 나와요, 안 정하면 35)
+  const can = !!(cls && cls.k); $("#tsize").hidden = !can; $("#tsz-msg").textContent = "";
+  if (can) fetch(DB + cls.code + "/cfg/n.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(v => { $("#tsz-in").value = Number.isInteger(v) ? v : 35; CNT = Number.isInteger(v) ? v : 35; }).catch(() => { $("#tsz-in").value = CNT; });
+}
+let CNT = 35;
+$("#tsz-go").addEventListener("click", async () => {
+  const v = parseInt(String($("#tsz-in").value).replace(/[^0-9]/g, ""), 10), m = $("#tsz-msg");
+  if (!(v >= 1 && v <= 40)) { m.style.color = "#d63d3d"; m.textContent = "1~40으로 써 주세요"; return; }
+  m.style.color = ""; m.textContent = "저장 중…";
+  if (await teach({ "cfg/n": v })) { CNT = v; $("#tsz-in").value = v; m.textContent = "✔ " + v + "명으로 저장했어요"; } else { m.style.color = "#d63d3d"; m.textContent = "📶 저장하지 못했어요"; }
+});
+$("#tsz-in").addEventListener("keydown", e => { if (e.key === "Enter") $("#tsz-go").click(); });
 function fillTeacher() {
   const ps = people({ P, H }).sort((a, b) => a.n - b.n), can = !!(cls && cls.k);
   $("#tnote").textContent = can ? "별명이 이상하면 [가리기]를 눌러요. 번호만 보여요." : "이 컴퓨터에서 만든 반이 아니라서 바꿀 수 없어요.";

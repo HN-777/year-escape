@@ -1191,8 +1191,17 @@ function showDlg() {
   $('dlg').style.setProperty('--c', l[1]); S.speaker = actorOf(l[0]); dlgAt = performance.now();
   talk(l[0]);
 }
+// 12차: 이야기가 끝나면 규칙 표를 먼저 보여 줘요 (⛄ 안전하게 겨울 놀이를 즐겨요)
 function toGear() {
-  hide('scr-intro'); show('scr-gear'); S.mode = 'gear'; S.gearT = 0; S.gk = -1; strapHold = 0; S.speaker = null; setHelmet(LV === 'ski' ? 'ok' : 'loose');
+  hide('scr-intro'); const sk = LV === 'ski';
+  $('ru-title').textContent = sk ? '⛷ 2단계 · 스키장' : '⛸ 1단계 · 스케이트장';
+  $('ru-tiles').innerHTML = '<div class="t"><b>🚩</b><span>깃발 놓치면</span><em>+10초</em></div><div class="h"><b>💥</b><span>넘어지면</span><em>❤ −1</em></div>'
+    + (sk ? '<div class="g"><b>🧤</b><span>손이 시리면</span><em>가장자리에 멈춰서<br>🧤 꾹</em></div>' : '');
+  S.mode = 'rule'; show('scr-rule');
+}
+$('ru-go').addEventListener('click', () => { if (S.mode !== 'rule') return; hide('scr-rule'); blip(660, 990, 0.12, 'triangle', 0.2); toGear2(); });
+function toGear2() {
+  show('scr-gear'); S.mode = 'gear'; S.gearT = 0; S.gk = -1; strapHold = 0; S.speaker = null; setHelmet(LV === 'ski' ? 'ok' : 'loose');
 }
 $('btn-story').addEventListener('click', () => { initAudio(); hide('scr-story'); show('scr-intro'); S.mode = 'intro'; dlgI = 0; showDlg(); });
 $('scr-intro').addEventListener('click', e => {
@@ -2331,7 +2340,7 @@ function updateCamera(real, dt) {
   const portrait = camera.aspect < 1;
   const baseFov = portrait ? 76 : 62;
   const gy = LV === 'ski' ? skiY(P.x) : 0;
-  if (S.mode !== 'intro' && S.mode !== 'gear') S.cv = null;
+  if (S.mode !== 'intro' && S.mode !== 'rule' && S.mode !== 'gear') S.cv = null;
   if (S.mode === 'shelter') { camera.position.set(SX, 3.9, 8.4); camera.lookAt(SX, 2.2, 0); camera.fov = baseFov; return; }
   if (['race', 'count', 'crash', 'report', 'end', 'tighten'].includes(S.mode)) {
     if (S.mode === 'crash' || S.mode === 'report') {
@@ -2352,7 +2361,7 @@ function updateCamera(real, dt) {
       camera.lookAt(lx, (LV === 'ski' ? skiY(lx) : 0) + 1.1 - ck * 0.6, P.z + Math.sin(S.camYaw) * 8);
       camera.fov = lerp(camera.fov, baseFov + sp * (0.9 + ck * 0.12), 1 - Math.exp(-4 * real));
     }
-  } else if (S.mode === 'intro' || S.mode === 'gear') {
+  } else if (S.mode === 'intro' || S.mode === 'rule' || S.mode === 'gear') {
     const yb = x => LV === 'ski' ? skiY(x) : 0, sx = STc.x, sz = STc.z;
     const tp = S.mode === 'intro' ? [sx + 6.8, yb(sx + 6.8) + 3.1, sz - 0.8, sx, yb(sx) + 1.9, sz - 0.4] : [sx + 4.6, yb(sx + 4.6) + 2.5, sz, sx, yb(sx) + 2.05, sz];
     if (!S.cv) { S.cv = new THREE.Vector3(tp[0], tp[1], tp[2]); S.cl = new THREE.Vector3(tp[3], tp[4], tp[5]); }
@@ -2443,7 +2452,7 @@ function tick(real) {
   if (toastTimer > 0) { toastTimer -= real; if (toastTimer <= 0) $('toast').className = ''; }
   bigT = Math.max(0, bigT - real);
   if (alCur) { alT -= real; if (alT <= 0) nextAlert(); } else if (ALQ.length && !bigBlock()) nextAlert();
-  { const vis = ['gear', 'count', 'race', 'crash', 'report', 'tighten', 'shelter', 'lift', 'end', 'guard', 'guardIntro', 'guardWait', 'guardEnd'].includes(S.mode); $('btnQuit').style.display = vis ? 'block' : 'none'; }
+  { const vis = ['rule', 'gear', 'count', 'race', 'crash', 'report', 'tighten', 'shelter', 'lift', 'end', 'guard', 'guardIntro', 'guardWait', 'guardEnd'].includes(S.mode); $('btnQuit').style.display = vis ? 'block' : 'none'; }
   if (S.mode && S.mode.startsWith('guard')) { guardTick(real); return; }
   if (S.mode === 'lift') liftTick(real);
   if (!wheelDown) wheelVis *= 0.85; if (S.mode !== 'race') inp.dh = 0;
@@ -2522,7 +2531,7 @@ function tick(real) {
     if (lk) { gb.classList.add('lock'); gb.firstChild.textContent = S.startHold.toFixed(1); gb.lastChild.textContent = '끈 조이는 중'; gb._lk = true; }
     else if (gb._lk) { gb._lk = false; gb.classList.remove('lock'); gb.firstChild.textContent = '▲'; gb.lastChild.textContent = '가속'; }
   }
-  if (['story', 'intro', 'gear', 'count'].includes(S.mode)) {
+  if (['story', 'intro', 'rule', 'gear', 'count'].includes(S.mode)) {
     if (!S.friendsGo) friends.forEach((f, i) => {
       f.sk.g.position.set(f.ox, LV === 'ski' ? skiY(f.ox) : 0, f.oz); setFace(f.sk, 0); animSkater(f.sk, 0, S.t);
       if (S.mode === 'gear') f.sk.pivot.position.y = Math.abs(Math.sin(S.t * 6 + i * 1.7)) * 0.1;
@@ -2590,8 +2599,12 @@ const GD = {
 const G_RUN = 40, G_SC = 1.6, G_R = 64;   // 한 회차 시간, 사람 크기, 누르는 범위(px)
 const G_SKIW = 6;   // 스키장 순찰 길: 슬로프 가장자리에서 6만큼 밖
 const GSEC = { x0: 140, x1: 245 };   // 스키장에서 지켜보는 구간 (어린이 강습 + 출입 금지 구역 앞). 한눈에 보이게 짧게
-const gWin = () => G.place === 'rink' ? (G.run === 1 ? 3.8 : 3.2) : (G.run === 1 ? 5.2 : 4.2);   // 위험한 순간 길이 (1회차는 더 천천히 빨개져요)
-const gMaxRisky = () => G.place === 'rink' ? (G.run === 1 ? 2 : 3) : (G.run === 1 ? 1 : 3);
+const gWin = () => G.place === 'rink' ? (G.run === 1 ? 3.3 : 2.6) : (G.run === 1 ? 4.5 : 3.4);   // 위험한 순간 길이 (12차: 1회차도 더 빨리, 2회차는 훨씬 빨리 빨개져요)
+const gMaxRisky = () => G.place === 'rink' ? (G.run === 1 ? 2 : 3) : (G.run === 1 ? 2 : 3);   // 한꺼번에 위험한 사람은 2~3명까지
+const G_HIDX = 1.4;   // 숨은 위험: 안 빛나는 시간을 이만큼 더 줘요
+const gP = a => (a.t - (a.hx || 0)) / gWin();   // 위험 진행 (0~1), 숨은 위험은 늦게 시작
+const gLv = a => { const p = gP(a); return p < 0.45 ? 0 : p < 0.75 ? 1 : 2; };   // 0 노랑 1 주황 2 빨강
+const gHidNow = a => a.hid && gP(a) < 0.45;   // 아직 안 빛나는 숨은 위험
 const WARN_COL = [0xffd21e, 0xff8a00, 0xff2a2a];
 const G = { place: 'rink', run: 1, t: 0, ok: 0, miss: 0, bad: 0, out: 0, score: 0, streak: 0, safe: 100, sum: {}, missed: [], bubs: [], scaled: [], pool: null, ws: 0, wdir: 1, walk: 0, head: 0, sx: 150, skX0: 110, skX1: 380, nextT: 0, rush: [], tick: 0 };
 // 펜스 밖 한 단 높은 통로: 스케이트장 둘레를 따라 한 바퀴
@@ -2681,7 +2694,7 @@ function gLook(a) {   // 겉모습을 처음대로
 function enterGuard() {
   canvas.classList.remove('dim'); ['scr-story', 'scr-end', 'scr-final'].forEach(hide); $('scr-end').classList.remove('scene'); showHUD(false); clearQ();
   initAudio(); gPool();
-  Object.assign(G, { ok: 0, miss: 0, bad: 0, out: 0, score: 0, streak: 0, safe: 100, sum: {}, missed: [] });
+  Object.assign(G, { ok: 0, miss: 0, bad: 0, out: 0, score: 0, streak: 0, safe: 100, sum: {}, missed: [], rts: [], early: 0 });
   gStartRun('rink', 1);
 }
 function gStartRun(place, run) {
@@ -2738,7 +2751,7 @@ function gIntroCard() {
   $('gi-sub').textContent = '';
   $('gi-tiles').className = 'gtiles mini';
   $('gi-tiles').innerHTML = D.types.map(k => '<div><b>' + GT[k][0] + '</b><span>' + GT[k][3] + '</span></div>').join('');
-  $('gi-note').innerHTML = '<div><b>⚠</b>빛나는 사람을 잡아요</div><div><b>👉</b>톡 → 잡기</div><div><b>☝</b>밀기 → 둘러보기</div><div><b>🤏</b>벌리기 → 가까이</div>';
+  $('gi-note').innerHTML = '<div><b>⚠</b>위험한 사람을 잡아요</div><div><b>👉</b>톡 → 잡기</div><div><b>☝</b>밀기 → 둘러보기</div><div><b>🤏</b>벌리기 → 가까이</div>';
   $('gi-go').textContent = '순찰 시작 ▶';
   $('ghud').classList.add('hidden'); show('scr-gintro');
 }
@@ -2752,9 +2765,10 @@ function gActs(a) {
   if (a.place === 'rink') { const o = ['fast', 'cross', 'wrong', 'helmet']; if (Math.hypot(a.x - BEGIN.x, a.z - BEGIN.z) < 20) o.push('begin', 'begin'); return o; }
   const o = ['stop', 'glove', 'weave', 'out']; if (G.run === 2) o.push('skifast', 'skifast', 'weave'); if (a.x > CLOSED.x0 - 25 && a.x < GSEC.x1 - 5) o.push('closed', 'closed', 'closed'); if (a.x > KIDS.x0 - 5 && a.x < KIDS.x1 - 15) o.push('kids', 'kids', 'kids'); return o;
 }
-function gStartAct(a) {
-  const o = gActs(a), act = o[Math.floor(rnd() * o.length)], sk = a.sk, W = SKI.W;
-  a.st = 'risky'; a.act = act; a.t = 0; a.ph = rnd() * 6;
+function gStartAct(a, hid) {
+  let o = gActs(a); if (hid) { const c = o.filter(k => k !== 'helmet' && k !== 'glove'); if (c.length) o = c; }   // 숨은 위험은 몸짓이 크게 보이는 것만
+  const act = o[Math.floor(rnd() * o.length)], sk = a.sk, W = SKI.W;
+  a.st = 'risky'; a.act = act; a.t = 0; a.ph = rnd() * 6; a.hid = !!hid; a.hx = hid ? G_HIDX : 0;
   if (act === 'fast' || act === 'begin' || act === 'kids' || act === 'skifast') sk.lines.visible = true;
   if (act === 'cross') a.de = a.e < 1 ? 0.34 : -0.34;
   if (act === 'begin') { a.ba = Math.atan2(a.z - BEGIN.z, a.x - BEGIN.x); a.br = BEGIN.r + 2.6; }
@@ -2768,13 +2782,16 @@ function gSchedule(dt) {
   const due = (G.rush.length && G.t >= G.rush[0]) || (G.t >= G.nextT && G.t < G_RUN - 3);
   if (!due || live >= gMaxRisky()) return;
   const rushNow = G.rush.length && G.t >= G.rush[0];
-  const iv = G.place === 'rink' ? [5.2, 2.6] : G.run === 1 ? [6, 3.6] : [4.4, 2.2];
+  const iv = G.place === 'rink' ? (G.run === 1 ? [4.6, 2.4] : [3.8, 1.9]) : G.run === 1 ? [5.2, 3.0] : [3.9, 2.0];
   if (rushNow) G.rush.shift(); else G.nextT = G.t + lerp(iv[0], iv[1], clamp(G.t / G_RUN, 0, 1)) * (0.8 + rnd() * 0.4) * (G.t > G_RUN - 10 ? 0.65 : 1);   // 마지막 10초는 더 자주
   let c = pool.filter(a => a.st === 'norm' && !a.trap && (a.t > 2 || rushNow) && (a.place !== 'ski' || (a.x > GSEC.x0 + 5 && a.x < GSEC.x1 - 25)));
   if (!c.length) return;
   const offs = c.filter(a => a.off); if (offs.length && rnd() < 0.35) c = offs;
   const vis = c.filter(a => gVisible(a.x, a.z)); if (vis.length && rnd() < 0.75) c = vis;
-  gStartAct(c[Math.floor(rnd() * c.length)]);
+  // 숨은 위험: 한 번에 한 명, 빛나는 사람이 적을 때만 섞어요 (1회차는 가끔, 2회차는 더 자주)
+  const hidOn = pool.some(a => a.st === 'risky' && a.hid), glowing = pool.filter(a => a.st === 'risky' && !gHidNow(a)).length;
+  const hid = !rushNow && !hidOn && glowing <= 1 && G.t > 4 && rnd() < (G.run === 1 ? 0.3 : 0.5);
+  gStartAct(c[Math.floor(rnd() * c.length)], hid);
 }
 function gFlow(a, dt) { a.th += a.v / ringR(a.th) * dt; const p = ringPos(a.th); a.x = p[0] * a.e; a.z = p[1] * a.e; }
 function gToFlow(a) { a.th = rinkTh(a.x, a.z); a.e = clamp(Math.hypot(a.x / RA, a.z / RB), 0.8, 1.2); }
@@ -2904,7 +2921,7 @@ function gStep(dt) {
   for (const a of G.pool[G.place]) {
     if (a.st === 'off') { if (a.back > 0 && a.use !== false) { a.back -= dt; if (a.back <= 0 && !gEnter(a)) a.back = 0.5; } continue; }
     a.t += dt;
-    if (a.st === 'risky' && a.t > gWin() && S.mode === 'guard') gAccident(a);
+    if (a.st === 'risky' && gP(a) > 1 && S.mode === 'guard') gAccident(a);
     else if (a.st === 'frozen' && a.red && !a.redDone && a.t > 0.6) { a.redDone = true; gRed(a); }
     else if (a.st === 'frozen' && a.t > 1.0) gThaw(a);
     else if (a.st === 'sorry' && a.t > 2.6) { a.st = 'norm'; a.t = 0; if (a.place === 'rink') a.v = 2.4 + rnd() * 1.8; }
@@ -2932,8 +2949,12 @@ function gAccident(a) {
 // 잡았을 때: 삐빅! + 얼음땡처럼 얼었다가 녹아요
 function gCatch(a, cx, cy) {
   a.st = 'frozen'; a.t = 0; a.sk.lines.visible = false; a.sk.ice.visible = true; a.sk.ice.scale.set(1, 1.55, 1); a.sk.ice.material.opacity = 0.6;
-  G.ok++; G.streak++; const pts = 10 + Math.min(10, (G.streak - 1) * 2); G.score += pts;
-  gWhistle(); setTimeout(() => sfxIce(), 120); gRipple(cx, cy, 'ok big'); gShake(); gPop(cx, cy - 40, '+' + pts, 'plus'); gSnow(cx, cy);
+  // 12차: 일찍 잡을수록 점수 (👀 안 빛날 때 +20 · 🟡 +15 · 🟠 +10 · 🔴 +5) + 연속 덤 (최대 +5)
+  const early = gHidNow(a), lv = gLv(a), base = early ? 20 : [15, 10, 5][lv];
+  G.ok++; G.streak++; const pts = base + Math.min(5, G.streak - 1); G.score += pts;
+  G.rts.push(Math.max(0, a.t)); if (early) G.early++;
+  gWhistle(); setTimeout(() => sfxIce(), 120); gRipple(cx, cy, 'ok big'); gShake(); gPop(cx, cy - 40, '+' + pts, 'plus ' + (early ? 'e' : 'l' + lv)); gSnow(cx, cy);
+  if (early) { gPop(cx, cy - 92, '👀 미리 알아챘어요!', 'early'); gSpark(cx, cy, 8, '✨'); }
   gBub(a, '<b>' + GT[a.act][0] + ' ' + GT[a.act][3] + '</b><span>🔔 ' + GT[a.act][2] + '</span>', 'ok', 2.4, true);
   if (a.off) {   // 늘 안 지키는 사람: 🟨 → 🟨🟨 → 🟥 퇴장
     a.cards = (a.cards || 0) + 1;
@@ -2970,7 +2991,7 @@ function gStreak() {   // 연속으로 잡으면 화면 가운데에 커다란 �
   const n = G.streak; if (n < 2) return;
   document.querySelectorAll('.gcombo').forEach(e => e.remove());
   const e = document.createElement('div'); e.className = 'gcombo';
-  e.innerHTML = n + '연속!' + (n >= 3 ? '<small>' + (n >= 5 ? '눈썰미 대장!' : '눈썰미 최고') + '</small>' : '');
+  e.textContent = n + '연속!';
   e.style.color = ['#ffffff', '#ffe14d', '#ffa21e', '#ff4d3d'][Math.min(3, n - 2)]; e.style.fontSize = Math.min(64, 36 + n * 6) + 'px';
   document.body.appendChild(e); setTimeout(() => e.remove(), 1000);
   const r = e.getBoundingClientRect(), cx = r.left + r.width / 2 || innerWidth / 2, cy = r.top + r.height / 2 || innerHeight * 0.28;
@@ -3063,10 +3084,10 @@ function gBub(obj, text, kind, ttl, html) {
 function gWarnTick() {   // 위험한 사람: 몸이 빛나고 머리 위에 ⚠ (노랑 → 주황 → 빨강)
   const w = innerWidth, h = innerHeight, T = performance.now() / 1000;
   for (const a of (G.pool && G.pool[G.place]) || []) {
-    const on = a.st === 'risky' && S.mode === 'guard';
+    const on = a.st === 'risky' && S.mode === 'guard' && !gHidNow(a);   // 숨은 위험은 주황이 될 때까지 안 빛나요
     a.sk.glow.visible = on;
     if (!on) { if (a.warn) a.warn.classList.remove('on'); continue; }
-    const p = clamp(a.t / gWin(), 0, 1), lv = p < 0.45 ? 0 : p < 0.75 ? 1 : 2;
+    const lv = gLv(a);
     a.sk.glow.material.color.setHex(WARN_COL[lv]); a.sk.glow.material.opacity = 0.28 + 0.22 * (0.5 + 0.5 * Math.sin(T * (6 + lv * 5)));
     if (!a.warn) { a.warn = document.createElement('div'); a.warn.className = 'gwarn'; a.warn.textContent = '⚠'; $('gbubs').appendChild(a.warn); }
     gV.set(a.x, (G.place === 'ski' ? skiY(a.x) : 0) + 3.3 * G_SC, a.z).project(camera);
@@ -3155,7 +3176,8 @@ function gEnd() {
   $('ge-body').innerHTML = '안전요원 혼자서는 다 못 막아요.<br>내가 지키면 모두가 안전해요.';
   $('res-confetti2').classList.toggle('on', md[2] === 'gold');
   G.revI = 0; gReview();
-  { const rec = { sc: Math.round(G.score) }; if (!G.bad) rec.s = rec.sc; postRec(3, rec); }   // 잘못 누른 적이 없으면 안전왕 점수
+  { const rt = G.rts.length ? Math.round(G.rts.reduce((x, y) => x + y, 0) / G.rts.length * 100) / 100 : 99;   // 평균 잡는 시간 (같은 점수면 빠른 친구가 앞)
+    const rec = { sc: Math.round(G.score), r: rt }; if (!G.bad) { rec.s = rec.sc; rec.sr = rt; } postRec(3, rec); }   // 잘못 누른 적이 없으면 안전왕 점수
   show('scr-gend'); blip(660, 990, 0.15, 'triangle', 0.2); blip(990, 1320, 0.2, 'triangle', 0.18, 0.12);
 }
 function gBat(w) { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0; }   // 받침이 있는 말인지
@@ -3175,7 +3197,8 @@ $('btn-guard0').addEventListener('click', () => { if (!$('btn-guard0').disabled)
 $('btn-guard').addEventListener('click', enterGuard);
 // 첫 화면 단계 단추: 마친 단계 다음 단계만 열려요. 폰에 기억해서 링크를 다시 열어도 그대로예요
 function titleLocks() {
-  const rinkDone = ['safe', 'bumpy'].some(k => endingsSeen.has(k)), skiDone = ['ski_safe', 'ski_bumpy'].some(k => endingsSeen.has(k)), guardDone = endingsSeen.has('guard_done');
+  let solo = false; try { solo = !CL.on; } catch (e) { }   // 12차: 혼자 연습할 때는 세 단계가 처음부터 다 열려요
+  const rinkDone = solo || ['safe', 'bumpy'].some(k => endingsSeen.has(k)), skiDone = solo || ['ski_safe', 'ski_bumpy'].some(k => endingsSeen.has(k)), guardDone = endingsSeen.has('guard_done');
   const set = (id, open, lockNote, next) => { const b = $(id); b.disabled = !open; b.classList.toggle('locked', !open); b.classList.toggle('next', open && next); const n = b.querySelector('.lk'); if (n) n.textContent = open ? '' : '🔒 ' + lockNote; };
   set('btn-story', true, '', !rinkDone);
   set('btn-ski0', rinkDone, '스케이트장을 마치면 열려요', rinkDone && !skiDone);
@@ -3190,35 +3213,44 @@ const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return 
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
 const CL = { on: false, code: '', num: 0, nick: '', dev: lsGet('ssw_dev') };
 if (!/^[a-z0-9]{6}$/.test(CL.dev || '')) { CL.dev = Array.from({ length: 6 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join(''); lsSet('ssw_dev', CL.dev); }
-try { const sv = JSON.parse(lsGet('ssw_class') || 'null'); if (sv && CODE_RE.test(sv.code) && sv.num >= 1 && sv.num <= 35) { CL.code = sv.code; CL.num = sv.num; CL.nick = sv.nick || ''; } } catch (e) { }
+try { const sv = JSON.parse(lsGet('ssw_class') || 'null'); if (sv && CODE_RE.test(sv.code) && sv.num >= 1 && sv.num <= 40) { CL.code = sv.code; CL.num = sv.num; CL.nick = sv.nick || ''; } } catch (e) { }
 const cleanNick = v => Array.from(String(v || '').replace(/[<>&"'\\/\u0000-\u001f]/g, '').trim()).slice(0, 6).join('');
+let entCur = 'ent-home';
 function entShow(id) {
-  document.querySelectorAll('#st-card .ent').forEach(e => { e.hidden = e.id !== id; });
+  entCur = id; document.querySelectorAll('#st-card .ent').forEach(e => { e.hidden = e.id !== id; });
   $('st-card').classList.toggle('wide', id === 'ent-num');
   if (id === 'ent-stages') { $('who-t').textContent = CL.on ? '🏫 ' + CL.num + '번' + (CL.nick ? ' ' + CL.nick : '') : '🎿 혼자 연습 중'; titleLocks(); }
 }
 async function classExists(code) {
-  const r = await fetch(DBU + code + '/meta.json', { cache: 'no-store' });
-  if (!r.ok) throw new Error('net'); return !!(await r.json());
+  const [r, c] = await Promise.all([fetch(DBU + code + '/meta.json', { cache: 'no-store' }), fetch(DBU + code + '/cfg/n.json', { cache: 'no-store' }).catch(() => null)]);
+  if (!r.ok) throw new Error('net');
+  let n = 35; try { const v = c && c.ok ? await c.json() : null; if (Number.isInteger(v) && v >= 1 && v <= 40) n = v; } catch (e) { }
+  numMax(n);   // 선생님이 정한 우리 반 인원만큼 번호 단추를 보여요 (안 정했으면 35)
+  return !!(await r.json());
 }
+function numMax(n) { document.querySelectorAll('#num-grid button').forEach((b, i) => { b.hidden = i >= n; }); }
 async function tryCode(code, fromQR) {
   code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const msg = $('code-msg');
   if (!CODE_RE.test(code)) { msg.textContent = '글자 4개를 다시 봐 주세요'; return; }
   msg.textContent = '반을 찾는 중…'; msg.style.color = '#5b86a8';
+  const at = fromQR ? 'ent-wait' : 'ent-code';
   try {
-    if (!(await classExists(code))) { msg.style.color = ''; msg.textContent = '없는 반이에요. 글자를 다시 봐 주세요'; if (fromQR) entShow('ent-code'); return; }
-  } catch (e) { msg.style.color = ''; msg.textContent = '인터넷 연결을 확인해 주세요'; if (fromQR) entShow('ent-code'); return; }
+    if (!(await classExists(code))) { if (entCur !== at) return; msg.style.color = ''; msg.textContent = '없는 반이에요. 글자를 다시 봐 주세요'; if (fromQR) entShow('ent-code'); return; }
+  } catch (e) { if (entCur !== at) return; msg.style.color = ''; msg.textContent = '인터넷 연결을 확인해 주세요'; if (fromQR) entShow('ent-code'); return; }
+  if (entCur !== at) return;   // 그사이 혼자 연습하기나 뒤로를 눌렀으면 번호판으로 가지 않아요
   msg.textContent = ''; msg.style.color = '';
   if (code !== CL.code) { CL.num = 0; CL.nick = ''; }
   CL.code = code; entShow('ent-num');
 }
 (function buildNums() {
   const g = $('num-grid');
-  for (let n = 1; n <= 35; n++) { const b = document.createElement('button'); b.textContent = n; b.addEventListener('click', () => { const same = n === CL.num; CL.num = n; if (!same) CL.nick = ''; $('nick-num').textContent = n + '번'; $('nick-in').value = CL.nick; $('nick-in').placeholder = n + '번'; entShow('ent-nick'); }); g.appendChild(b); }
+  for (let n = 1; n <= 40; n++) { const b = document.createElement('button'); b.textContent = n; b.addEventListener('click', () => { const same = n === CL.num; CL.num = n; if (!same) CL.nick = ''; $('nick-num').textContent = n + '번'; $('nick-in').value = CL.nick; $('nick-in').placeholder = n + '번'; entShow('ent-nick'); }); g.appendChild(b); }
 })();
 $('ent-class').addEventListener('click', () => { $('code-msg').textContent = ''; $('code-in').value = CL.code || ''; entShow('ent-code'); });
-$('ent-solo').addEventListener('click', () => { CL.on = false; entShow('ent-stages'); });
+const goSolo = () => { CL.on = false; entShow('ent-stages'); };
+$('ent-solo').addEventListener('click', goSolo);
+$('num-solo').addEventListener('click', goSolo);   // 12차: 번호판에서도 바로 혼자 연습하기
 $('code-go').addEventListener('click', () => tryCode($('code-in').value));
 $('code-in').addEventListener('keydown', e => { if (e.key === 'Enter') tryCode($('code-in').value); });
 $('nick-go').addEventListener('click', () => {
@@ -3240,8 +3272,9 @@ async function postRec(stage, rec) {
     const cur = (await r0.json()) || {}, key = 's' + stage, old = cur[key] || null;
     let nw = old ? Object.assign({}, old) : null, better = false;
     if (stage === 3) {
-      if (!old || old.sc === undefined || rec.sc > old.sc) { nw = Object.assign(nw || {}, { sc: rec.sc }); better = true; }
-      if (rec.s !== undefined && (nw.s === undefined || rec.s > nw.s)) { nw.s = rec.s; better = true; }
+      const up = (v, r, ov, or) => ov === undefined || v > ov || (v === ov && r < (or === undefined ? 99 : or));   // 같은 점수면 더 빨리 잡은 쪽
+      if (!old || up(rec.sc, rec.r, old.sc, old.r)) { nw = Object.assign(nw || {}, { sc: rec.sc, r: rec.r }); better = true; }
+      if (rec.s !== undefined && up(rec.s, rec.sr, nw.s, nw.sr)) { nw.s = rec.s; nw.sr = rec.sr; better = true; }
     } else {
       if (!old || old.b === undefined || rec.b < old.b) { nw = Object.assign(nw || {}, { b: rec.b, f: rec.f, m: rec.m }); better = true; }
       if (rec.s !== undefined && (nw.s === undefined || rec.s < nw.s)) { nw.s = rec.s; better = true; }
@@ -3262,12 +3295,16 @@ async function showMyRank(stage, safe, box) {
   const all = (await r.json()) || {}, k = 's' + stage, best = {};
   Object.entries(all).forEach(([n, devs]) => Object.values(devs || {}).forEach(d => {
     const x = d && d[k]; if (!x) return; const c = best[n] || (best[n] = {});
-    if (stage === 3) { if (typeof x.sc === 'number' && (c.b === undefined || x.sc > c.b)) c.b = x.sc; if (typeof x.s === 'number' && (c.s === undefined || x.s > c.s)) c.s = x.s; }
+    if (stage === 3) {   // 같은 점수면 평균 잡는 시간이 짧은 쪽이 앞
+      const up = (v, r, ov, or) => ov === undefined || v > ov || (v === ov && r < or);
+      if (typeof x.sc === 'number' && up(x.sc, x.r ?? 99, c.b, c.br)) { c.b = x.sc; c.br = x.r ?? 99; }
+      if (typeof x.s === 'number' && up(x.s, x.sr ?? 99, c.s, c.sr)) { c.s = x.s; c.sr = x.sr ?? 99; }
+    }
     else { if (typeof x.b === 'number' && (c.b === undefined || x.b < c.b)) c.b = x.b; if (typeof x.s === 'number' && (c.s === undefined || x.s < c.s)) c.s = x.s; }
   }));
-  const f = safe ? 's' : 'b', mine = best[CL.num] && best[CL.num][f]; if (mine === undefined) return;
-  const vals = Object.values(best).map(c => c[f]).filter(v => v !== undefined);
-  const rank = 1 + vals.filter(v => stage === 3 ? v > mine : v < mine).length;
+  const f = safe ? 's' : 'b', fr = safe ? 'sr' : 'br', me = best[CL.num], mine = me && me[f]; if (mine === undefined) return;
+  const cs = Object.values(best).filter(c => c[f] !== undefined), vals = cs.map(c => c[f]);
+  const rank = 1 + cs.filter(c => stage === 3 ? (c[f] > mine || (c[f] === mine && c[fr] < me[fr])) : c[f] < mine).length;
   const tip = stage === 3 ? '잘못 누르지 않고 끝내면 🛡 안전왕에 올라가요' : '안 넘어지고 깃발을 다 모으면 🛡 안전왕에 올라가요';
   box.innerHTML = '<b>🏫 우리 반 ' + STN[stage] + (safe ? ' 🛡 안전왕 ' : ' ⚡ 기록 순위 ') + '<em>' + rank + '등</em> / ' + vals.length + '명</b>' + (safe ? '' : '<small>' + tip + '</small>');
   box.classList.add('on');
@@ -3276,7 +3313,7 @@ async function showMyRank(stage, safe, box) {
   const m = location.search.match(/[?&]c=([A-Za-z0-9]{4})/), q = m ? m[1].toUpperCase() : '';
   if (q && CODE_RE.test(q)) {
     if (q === CL.code && CL.num) { CL.on = true; entShow('ent-stages'); return; }
-    $('code-in').value = q; entShow('ent-code'); tryCode(q, true); return;
+    $('code-in').value = q; entShow('ent-wait'); tryCode(q, true); return;   // QR로 오면 첫 화면 없이 "반을 찾는 중" → 번호판
   }
   if (CL.code && CL.num) { CL.on = true; entShow('ent-stages'); return; }
   entShow('ent-home');

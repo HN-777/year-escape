@@ -716,9 +716,14 @@ canvas.gshake{animation:gShake .28s linear}
 .ego{border:0;border-radius:16px;background:#4aa8e8;color:#fff;font-weight:900;font-size:20px;font-family:inherit;padding:0 16px;box-shadow:0 5px 0 #2f86c0;cursor:pointer}
 .emsg{min-height:22px;margin:2px 0;font-size:17px;font-weight:800;color:#e0525a}
 .eback{margin-top:10px;border:0;background:none;color:#5b86a8;font-weight:800;font-size:16px;font-family:inherit;padding:6px 10px;cursor:pointer}
-#num-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:6px 0}
+#num-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:6px 0}
 #num-grid button{height:46px;border:0;border-radius:14px;background:#eaf5fd;color:#2f6a95;font-weight:900;font-size:22px;font-family:inherit;box-shadow:0 4px 0 #b9d4e8;cursor:pointer}
 #num-grid button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9d4e8}
+#num-grid button[hidden]{display:none}
+.erow2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+.erow2 .eback{margin-top:0}
+.esolo{border:3px solid #b9d4e8;background:#fff;color:#3b6f96;border-radius:16px;padding:7px 14px;font-weight:900;font-size:18px;font-family:inherit;box-shadow:0 4px 0 #b9d4e8;cursor:pointer}
+.esolo:active{transform:translateY(3px);box-shadow:0 1px 0 #b9d4e8}
 #st-card.wide{max-width:560px!important}
 #st-card.wide h1{display:none}
 #who{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 2px;font-size:18px;font-weight:900;color:#3b6f96}
@@ -748,6 +753,23 @@ canvas.gshake{animation:gShake .28s linear}
 #gi-note div{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:900;line-height:1.2}
 #gi-note b{font-size:28px;width:36px;text-align:center;font-weight:400}
 #gi-sub:empty{display:none}
+/* 12차: 시작 화면 점수·규칙 표 (제목 한 줄 + 큰 칸) */
+.rbox{background:#f3f8fc;border-radius:20px;padding:8px 10px 10px;margin:4px 0 8px}
+.rbox h3{margin:0 0 6px;font-size:21px;font-weight:900;color:#2b3a55;word-break:keep-all}
+.rtiles{display:flex;gap:8px;justify-content:center}
+.rtiles div{flex:1;max-width:190px;background:#fff;border-radius:16px;padding:6px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 3px 0 #d5e3ee}
+.rtiles b{font-size:32px;line-height:1.1;font-weight:400}
+.rtiles span{font-size:16px;font-weight:900;line-height:1.25;word-break:keep-all;color:#3c3347}
+.rtiles em{font-style:normal;font-size:28px;font-weight:900;line-height:1.1}
+.rtiles .e em{color:#7b4fd6}.rtiles .y em{color:#c99a00}.rtiles .o em{color:#e07a10}.rtiles .r em{color:#d63d3d}.rtiles .t em{color:#2b6cb0}.rtiles .h em{color:#d63d3d}.rtiles .g em{color:#2b8a55;font-size:19px}
+.rcard{max-width:640px}.rcard .rtiles div{padding:10px 8px}.rcard .rtiles b{font-size:40px}.rcard .rtiles span{font-size:19px}.rcard .rtiles em{font-size:30px}
+#gi-note{display:grid;grid-template-columns:auto auto;column-gap:22px;row-gap:4px;justify-content:center}
+#gi-note div{font-size:19px;gap:8px}#gi-note b{font-size:24px;width:30px}
+@media (max-height:520px){.rbox{padding:5px 8px 7px;margin:2px 0 6px}.rbox h3{font-size:18px;margin-bottom:4px}.rtiles b{font-size:26px}.rtiles span{font-size:14px}.rtiles em{font-size:23px}.rtiles div{padding:3px 4px}
+  .rcard .rtiles b{font-size:34px}.rcard .rtiles span{font-size:17px}.rcard .rtiles em{font-size:26px}.rcard .rtiles div{padding:7px 6px}
+  #gi-note div{font-size:16px}#gi-note b{font-size:20px}#gi-note{row-gap:1px}#scr-gintro h2{font-size:20px;margin-bottom:3px}#gi-top{font-size:13px;margin-bottom:3px;padding:2px 8px}.gtiles.mini{margin:2px 0 4px}.gtiles.mini div{padding:2px 8px}#gi-go{padding:8px 14px;margin-top:2px}}
+.gpop.e{color:#d9b8ff;-webkit-text-stroke-color:#3a1a6b;text-shadow:0 3px 0 #3a1a6b;font-size:46px}.gpop.l0{color:#ffe14d;-webkit-text-stroke-color:#4a3600;text-shadow:0 3px 0 #4a3600}.gpop.l1{color:#ffb24d;-webkit-text-stroke-color:#4a2600;text-shadow:0 3px 0 #4a2600}.gpop.l2{color:#ff8a7a;-webkit-text-stroke-color:#4a0e0e;text-shadow:0 3px 0 #4a0e0e;font-size:34px}
+.gpop.early{font-size:28px;color:#fff;-webkit-text-stroke-color:#3a1a6b;text-shadow:0 3px 0 #3a1a6b}
 @media (max-height:520px){#gi-note div{font-size:19px}#gi-note b{font-size:24px}#gi-note{gap:3px}.gtiles.mini b{font-size:20px}.gtiles.mini span{font-size:13px}}
 </style>
 </head>
@@ -792,6 +814,7 @@ canvas.gshake{animation:gShake .28s linear}
       <button class="bigbtn ebtn" id="ent-class">📷 반으로 들어가기<small>반 순위판에 내 기록이 올라가요</small></button>
       <button class="bigbtn ebtn solo" id="ent-solo">🎿 혼자 연습하기<small>기록은 안 올라가요</small></button>
     </div>
+    <div id="ent-wait" class="ent" hidden><p class="eq">🏫 반을 찾는 중…</p></div>
     <div id="ent-code" class="ent" hidden>
       <p class="eq">📷 칠판의 QR을<br>폰 카메라로 찍어요</p>
       <p class="sub">또는 QR 밑 글자 4개를 써요</p>
@@ -802,7 +825,7 @@ canvas.gshake{animation:gShake .28s linear}
     <div id="ent-num" class="ent" hidden>
       <p class="eq">내 번호를 눌러요</p>
       <div id="num-grid"></div>
-      <button class="eback" data-to="ent-home">◀ 뒤로</button>
+      <div class="erow2"><button class="eback" data-to="ent-home">◀ 뒤로</button><button class="esolo" id="num-solo">🎿 혼자 연습하기</button></div>
     </div>
     <div id="ent-nick" class="ent" hidden>
       <p class="eq"><b id="nick-num">7번</b><br>별명을 지어 볼까요?</p>
@@ -820,6 +843,7 @@ canvas.gshake{animation:gShake .28s linear}
   </div>
   <div id="recNote"></div>
 </div>
+<script>if (/[?&]c=[A-Za-z0-9]{4}/.test(location.search)) { document.getElementById('ent-home').hidden = true; document.getElementById('ent-wait').hidden = false; }</script>
 
 <div id="scr-intro" class="screen clear">
   <div id="dlg"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgHint">▶ 화면을 눌러 계속</div></div>
@@ -938,11 +962,19 @@ canvas.gshake{animation:gShake .28s linear}
 <div class="gx"></div><div class="gx"></div><div class="gx"></div>
 
 <div id="gbubs"></div>
+<div id="scr-rule" class="screen"><div class="card gcard rcard">
+  <h2 id="ru-title">⛸ 1단계 · 스케이트장</h2>
+  <div class="rbox"><h3>⛄ 안전하게 겨울 놀이를 즐겨요</h3>
+    <div class="rtiles" id="ru-tiles"></div></div>
+  <button class="bigbtn" id="ru-go">출발 준비 ▶</button>
+</div></div>
 <div id="scr-gintro" class="screen"><div class="card gcard">
   <div id="gi-top" class="hidden"></div>
   <h2 id="gi-title"></h2>
   <p class="sub" id="gi-sub"></p>
   <div class="gtiles" id="gi-tiles"></div>
+  <div class="rbox"><h3>🔔 위험한 친구를 멈춰서 점수를 얻어요</h3>
+    <div class="rtiles n4"><div class="e"><b>👀</b><span>안 빛날 때</span><em>+20</em></div><div class="y"><b>🟡</b><span>노랑</span><em>+15</em></div><div class="o"><b>🟠</b><span>주황</span><em>+10</em></div><div class="r"><b>🔴</b><span>빨강</span><em>+5</em></div></div></div>
   <div class="g-note" id="gi-note"></div>
   <button class="bigbtn" id="gi-go">순찰 시작 ▶</button>
 </div></div>
