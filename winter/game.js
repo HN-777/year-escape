@@ -2479,7 +2479,7 @@ function tick(real) {
     // 헬멧 사고 (끈을 건너뛴 경우)
     if (S.mode === 'race' && !S.strap && !S.helmetEvent) {
       const hsp = Math.hypot(P.vx, P.vz);
-      if (hsp > 5) S.riskT += dt; else if (hsp > 0.3) S.riskT += dt * 0.7;   // 천천히 타도 몇 초 뒤에는 끈이 풀려요
+      if (hsp > 0.3) S.riskT += dt;   // 빨리 타든 천천히 타든 몇 초 뒤에는 끈이 풀려요 (천천히 타면 다시 쓰기 화면만, 하트는 그대로)
       if (S.riskT > 3.5) {
         S.helmetEvent = true; S.black = 2.4; setHelmet(false); sfxWhoosh();
         const dk = $('dark'); dk.classList.remove('on'); void dk.offsetWidth; dk.classList.add('on');
