@@ -1255,7 +1255,7 @@ function crash(cause, info = {}) {
 function showReport() {
   const C = S.last; S.mode = 'report'; S.repT = 0;
   const causes = {
-    helmet: '헬멧 끈이 풀려서 벗겨졌어요',
+    helmet: '끈이 풀려서 헬멧이 흘러내렸어요',
     fence: '펜스에 세게 부딪혔어요',
     kiosk: '매점 모서리에 부딪혔어요',
     rough: '미끄러운 얼음에서 넘어졌어요',
@@ -1314,7 +1314,7 @@ function showReport() {
     else if (C.cause === 'rough') rule = '미끄러운 얼음에서는 속도를 줄여요.';
     else if (C.cause === 'person' && C.kind === 'cross') rule = '옆도 잘 보고 가요. 속도를 줄이고 비켜 가요.';
     else rule = '아래쪽 사람이 먼저예요. 어린이 근처에서는 속도를 줄여요.';
-  } else if (C.cause === 'helmet') rule = '헬멧 끈은 꼭 조여요. 헐렁하면 풀려서 벗겨져요.';
+  } else if (C.cause === 'helmet') rule = '헬멧 끈은 꼭 조여요. 헐렁하면 끈이 풀려서 헬멧이 흘러내려요.';
   else if (C.cause === 'rough') rule = '미끄러운 얼음에서는 속도를 줄여요.';
   else if (C.wrong || C.cross) rule = '모두 같은 방향으로 돌아요. 거꾸로 가지 않아요.';
   else if (C.begin) rule = '초보자 근처에서는 속도를 줄여요. 넓게 비켜 가요.';
@@ -1345,7 +1345,7 @@ function gloveHint(t) { const e = $('gloveHint'); e.textContent = t; e.classList
   el.addEventListener('pointerdown', e => {
     e.preventDefault(); e.stopPropagation(); if (!gb.classList.contains('on')) return;
     gloveHolding = true; try { el.setPointerCapture(e.pointerId); } catch (_) { }
-    S.gloveTried = true; S.gloveLock = gloveEdge(); if (S.gloveLock) { P.vx = P.vz = 0; } else gloveHint('가장자리에 멈춰서 눌러요');
+    S.gloveTried = true; S.gloveLock = gloveEdge(); if (S.gloveLock) { P.vx = P.vz = 0; } else gloveHint('가장자리로 가서 멈춰요');
   });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => el.addEventListener(ev, () => { gloveHolding = false; S.gloveLock = false; }));
   el.addEventListener('contextmenu', e => e.preventDefault());
@@ -1547,9 +1547,9 @@ function buildShelter() {
 const SHPROB = { glove: ['🧤', '젖은 장갑'], cold: ['🥶', '시린 손'], sock: ['🧦', '젖은 양말'], helmet: ['⛑️', '헐렁한 끈'], tired: ['🦵', '뻐근한 다리'] };
 const SHEFF = {
   glove: '다음 판에 손이 덜 시려요', sock: '다음 판에 발이 덜 시려요', stretch: '다음 판에 넘어져도\n빨리 일어나요',
-  drink: '다음 판에 몸이 따뜻해요', gear: '다음 판에 헬멧이\n벗겨지지 않아요', gearSki: '다음 판에 장비가 튼튼해요', stove: '난로에 손을 바짝 대요'
+  drink: '다음 판에 몸이 따뜻해요', gear: '다음 판에 헬멧이\n흘러내리지 않아요', gearSki: '다음 판에 장비가 튼튼해요', stove: '난로에 손을 바짝 대요'
 };
-const actName = a => a.id === 'gear' ? (LV === 'ski' ? '장비 확인' : '헬멧 끈 조이기') : a.t;
+const actName = a => a.id === 'gear' ? (LV === 'ski' ? '장비 확인' : '끈 확인') : a.t;
 const SHACT = [
   { id: 'glove', ic: '🧤', t: '장갑 갈아 끼기', fix: 'glove' }, { id: 'sock', ic: '🧦', t: '양말 갈아 신기', fix: 'sock' },
   { id: 'stretch', ic: '🙆', t: '스트레칭', fix: 'tired' }, { id: 'drink', ic: '☕', t: '따뜻한 음료', fix: 'cold' },
@@ -2479,7 +2479,7 @@ function tick(real) {
     // 헬멧 사고 (끈을 건너뛴 경우)
     if (S.mode === 'race' && !S.strap && !S.helmetEvent) {
       const hsp = Math.hypot(P.vx, P.vz);
-      if (hsp > 5) S.riskT += dt; else if (hsp > 1.5) S.riskT += dt * 0.5;
+      if (hsp > 5) S.riskT += dt; else if (hsp > 0.3) S.riskT += dt * 0.7;   // 천천히 타도 몇 초 뒤에는 끈이 풀려요
       if (S.riskT > 3.5) {
         S.helmetEvent = true; S.black = 2.4; setHelmet(false); sfxWhoosh();
         const dk = $('dark'); dk.classList.remove('on'); void dk.offsetWidth; dk.classList.add('on');

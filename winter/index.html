@@ -546,6 +546,21 @@ canvas.dim{filter:saturate(.4) brightness(.8);transition:filter 2.2s}
 #gloveGuide .st.ok{color:#2b8a55}#gloveGuide .st.ok i{background:#36c46d;font-size:0}#gloveGuide .st.ok i::after{content:'✓';font-size:14px}
 #gloveGuide .why{font-size:13px;font-weight:800;color:#c0504d;margin-top:2px}
 @media (max-height:520px){#gloveBtn{width:62px;height:62px;font-size:32px}#gloveGuide{top:100px;left:88px;padding:4px 10px 5px}#gloveGuide .st{font-size:14px;line-height:1.45}#hud.glv #perkRow{top:190px}#gloveHint{top:192px}}
+/* ---- 11차: 장갑 = 체온 막대 앞의 🧤 고리 단추 (따로 떨어진 큰 단추 없음) ---- */
+#warmBox .wic{display:none}
+#warmBox{padding:5px 12px 5px 6px;gap:8px}
+#gloveBtn{position:relative!important;left:auto!important;top:auto!important;display:grid!important;flex:none;order:-1;width:52px;height:52px;margin:0;font-size:30px;background:#fff8e6;border:3px solid #ffd27a;box-shadow:none}
+#gloveBtn small{display:none}
+#gloveBtn.on{border-color:#ffb21e;pointer-events:auto}
+#gloveBtn.on::before{inset:-8px}
+#gloveBtn.blink{animation:gRing .9s ease-in-out infinite}
+@keyframes gRing{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,150,30,0)}50%{transform:scale(1.12);box-shadow:0 0 0 8px rgba(255,150,30,.45),0 0 22px 8px rgba(255,210,60,.8)}}
+#hud.glv #warmBox::before{content:'';position:absolute;inset:-18px -12px}
+#gloveGuide{left:10px!important;top:142px!important}
+#gloveGuide::before{left:26px;top:-9px;border:9px solid transparent;border-top:0;border-bottom-color:rgba(255,255,255,.95)}
+#gloveHint{left:232px!important;top:76px!important;font-size:18px;font-weight:900;padding:7px 14px;border-radius:14px;color:#c0504d}
+#hud.glv #perkRow{left:232px!important;top:124px!important}
+@media (max-height:520px){#gloveBtn{width:46px;height:46px;font-size:26px}#gloveGuide{top:128px!important}#gloveHint{top:70px!important;font-size:16px}#hud.glv #perkRow{top:112px!important}}
 
 /* ---- 첫 화면: 단계 단추 ---- */
 #btn-guard0{background:#9fb4c5;box-shadow:0 6px 0 #7c93a6;font-size:15px;padding:9px;margin-top:10px}
@@ -859,7 +874,7 @@ canvas.gshake{animation:gShake .28s linear}
   <div id="sh-shopwin" class="pop"><div class="box big"><button class="x" aria-label="닫기">✕</button><div class="hd">🛒 상점 <b id="sh-coins">🪙 0</b></div><div id="sh-items" class="inv"></div><div class="ef" id="sh-shopdesc">칸을 눌러 보세요</div><div class="bt"><button class="ok" id="sh-buy" disabled>사기</button><button class="back">쉼터로 돌아가기</button></div></div></div>
 </div>
 <button id="sceneSkip">건너뛰기 ▶</button>
-<div id="scr-tighten"><div id="tightCard"><div class="t">헬멧 끈이 풀려서 벗겨졌어요!</div><div id="tightRing"><button id="btn-tight" aria-label="헬멧 끈 조이기">⛑️</button></div><div class="s">꾹 눌러서 헬멧 끈 조이기</div></div></div>
+<div id="scr-tighten"><div id="tightCard"><div class="t">끈이 풀려서 헬멧이 흘러내렸어요</div><div id="tightRing"><button id="btn-tight" aria-label="헬멧 끈 조이기">⛑️</button></div><div class="s">꾹 눌러서 헬멧 끈 조이기</div></div></div>
 <div id="lift"><div id="lf-hearts"></div>
   <svg id="lf-svg" viewBox="0 0 740 360" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="lfsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d8ff"/><stop offset="1" stop-color="#eaf7ff"/></linearGradient></defs>
