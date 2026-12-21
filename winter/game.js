@@ -2786,12 +2786,13 @@ function gSchedule(dt) {
   if (rushNow) G.rush.shift(); else G.nextT = G.t + lerp(iv[0], iv[1], clamp(G.t / G_RUN, 0, 1)) * (0.8 + rnd() * 0.4) * (G.t > G_RUN - 10 ? 0.65 : 1);   // 마지막 10초는 더 자주
   let c = pool.filter(a => a.st === 'norm' && !a.trap && (a.t > 2 || rushNow) && (a.place !== 'ski' || (a.x > GSEC.x0 + 5 && a.x < GSEC.x1 - 25)));
   if (!c.length) return;
+  // 숨은 위험: 한 번에 한 명, 빛나는 사람이 적을 때만 섞어요 (1회차는 가끔, 2회차는 더 자주). 지금 화면 안 가운데 쪽 사람만
+  const hidOn = pool.some(a => a.st === 'risky' && a.hid), glowing = pool.filter(a => a.st === 'risky' && !gHidNow(a)).length;
+  let hid = !rushNow && !hidOn && glowing <= 1 && G.t > 4 && rnd() < (G.run === 1 ? 0.3 : 0.5);
+  if (hid) { const mid = c.filter(a => { const p = gScreen(a.x, a.z, G_SC); return p.ok && p.x > 0.06 && p.x < 0.94 && p.y > 0.14 && p.y < 0.94; }); if (mid.length) { gStartAct(mid[Math.floor(rnd() * mid.length)], true); return; } hid = false; }
   const offs = c.filter(a => a.off); if (offs.length && rnd() < 0.35) c = offs;
   const vis = c.filter(a => gVisible(a.x, a.z)); if (vis.length && rnd() < 0.75) c = vis;
-  // 숨은 위험: 한 번에 한 명, 빛나는 사람이 적을 때만 섞어요 (1회차는 가끔, 2회차는 더 자주)
-  const hidOn = pool.some(a => a.st === 'risky' && a.hid), glowing = pool.filter(a => a.st === 'risky' && !gHidNow(a)).length;
-  const hid = !rushNow && !hidOn && glowing <= 1 && G.t > 4 && rnd() < (G.run === 1 ? 0.3 : 0.5);
-  gStartAct(c[Math.floor(rnd() * c.length)], hid);
+  gStartAct(c[Math.floor(rnd() * c.length)], false);
 }
 function gFlow(a, dt) { a.th += a.v / ringR(a.th) * dt; const p = ringPos(a.th); a.x = p[0] * a.e; a.z = p[1] * a.e; }
 function gToFlow(a) { a.th = rinkTh(a.x, a.z); a.e = clamp(Math.hypot(a.x / RA, a.z / RB), 0.8, 1.2); }
