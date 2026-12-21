@@ -2700,7 +2700,7 @@ function enterGuard() {
 function gStartRun(place, run) {
   const first = run === 1;
   if (first) setLevel(place === 'ski' ? 'ski' : 'rink');   // (setLevel이 이전 3단계 정리도 해요)
-  gPool(); Object.assign(G, { place, run, t: 0, nextT: run === 1 ? 3 : 1.5, rush: run === 2 ? [1.5, 2.4, 3.3] : [], tick: 0, walk: 0 });
+  gPool(); Object.assign(G, { place, run, t: 0, nextT: run === 1 ? 3 : 1.5, rush: run === 2 ? [1.5, 2.4, 3.3] : [], tick: 0, walk: 0, hidWant: false });
   if (place === 'ski') { G.skX0 = GSEC.x0; G.skX1 = GSEC.x1; }
   if (first) G.p0 = { ok: G.ok, miss: G.miss, bad: G.bad, out: G.out };
   if (first || place === 'ski') gCamReset(place, run);
@@ -2788,8 +2788,8 @@ function gSchedule(dt) {
   if (!c.length) return;
   // 숨은 위험: 한 번에 한 명, 빛나는 사람이 적을 때만 섞어요 (1회차는 가끔, 2회차는 더 자주). 지금 화면 안 가운데 쪽 사람만
   const hidOn = pool.some(a => a.st === 'risky' && a.hid), glowing = pool.filter(a => a.st === 'risky' && !gHidNow(a)).length;
-  let hid = !rushNow && !hidOn && glowing <= 1 && G.t > 4 && rnd() < (G.run === 1 ? 0.3 : 0.5);
-  if (hid) { const mid = c.filter(a => { const p = gScreen(a.x, a.z, G_SC); return p.ok && p.x > 0.06 && p.x < 0.94 && p.y > 0.14 && p.y < 0.94; }); if (mid.length) { gStartAct(mid[Math.floor(rnd() * mid.length)], true); return; } hid = false; }
+  if (!G.hidWant && !rushNow && G.t > 4 && rnd() < (G.run === 1 ? 0.3 : 0.5)) G.hidWant = true;   // 숨은 위험을 하나 넣고 싶어요 → 화면에 보이는 사람이 생길 때 넣어요
+  if (G.hidWant && !rushNow && !hidOn && glowing <= 1) { const mid = c.filter(a => gVisible(a.x, a.z)); if (mid.length) { G.hidWant = false; gStartAct(mid[Math.floor(rnd() * mid.length)], true); return; } }
   const offs = c.filter(a => a.off); if (offs.length && rnd() < 0.35) c = offs;
   const vis = c.filter(a => gVisible(a.x, a.z)); if (vis.length && rnd() < 0.75) c = vis;
   gStartAct(c[Math.floor(rnd() * c.length)], false);
