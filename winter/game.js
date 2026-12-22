@@ -3198,7 +3198,7 @@ $('btn-guard0').addEventListener('click', () => { if (!$('btn-guard0').disabled)
 $('btn-guard').addEventListener('click', enterGuard);
 // 첫 화면 단계 단추: 마친 단계 다음 단계만 열려요. 폰에 기억해서 링크를 다시 열어도 그대로예요
 function titleLocks() {
-  let solo = false; try { solo = !CL.on; } catch (e) { }   // 12차: 혼자 연습할 때는 세 단계가 처음부터 다 열려요
+  const solo = true;   // 13차: 반으로 들어가도 세 단계가 처음부터 다 열려요 (HN 12/22 수업 중 요청)
   const rinkDone = solo || ['safe', 'bumpy'].some(k => endingsSeen.has(k)), skiDone = solo || ['ski_safe', 'ski_bumpy'].some(k => endingsSeen.has(k)), guardDone = endingsSeen.has('guard_done');
   const set = (id, open, lockNote, next) => { const b = $(id); b.disabled = !open; b.classList.toggle('locked', !open); b.classList.toggle('next', open && next); const n = b.querySelector('.lk'); if (n) n.textContent = open ? '' : '🔒 ' + lockNote; };
   set('btn-story', true, '', !rinkDone);
