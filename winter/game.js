@@ -3178,7 +3178,7 @@ function gEnd() {
   $('res-confetti2').classList.toggle('on', md[2] === 'gold');
   G.revI = 0; gReview();
   { const rt = G.rts.length ? Math.round(G.rts.reduce((x, y) => x + y, 0) / G.rts.length * 100) / 100 : 99;   // 평균 잡는 시간 (같은 점수면 빠른 친구가 앞)
-    const rec = { sc: Math.round(G.score), r: rt }; if (!G.bad) { rec.s = rec.sc; rec.sr = rt; } postRec(3, rec); }   // 잘못 누른 적이 없으면 안전왕 점수
+    const rec = { sc: Math.round(G.score), r: rt, s: Math.round(G.score), sr: rt }; postRec(3, rec); }   // 13차: 안전요원은 잘못 눌러도 안전왕에 올라가요 (−5점이 이미 깎여요)
   show('scr-gend'); blip(660, 990, 0.15, 'triangle', 0.2); blip(990, 1320, 0.2, 'triangle', 0.18, 0.12);
 }
 function gBat(w) { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0; }   // 받침이 있는 말인지
@@ -3303,7 +3303,8 @@ async function showMyRank(stage, safe, box) {
     }
     else { if (typeof x.b === 'number' && (c.b === undefined || x.b < c.b)) c.b = x.b; if (typeof x.s === 'number' && (c.s === undefined || x.s < c.s)) c.s = x.s; }
   }));
-  const f = safe ? 's' : 'b', fr = safe ? 'sr' : 'br', me = best[CL.num], mine = me && me[f]; if (mine === undefined) return;
+  if (stage === 3) safe = true;   // 안전요원은 모두 안전왕 순위 (가장 높은 점수)
+  const f = stage === 3 ? 'b' : safe ? 's' : 'b', fr = stage === 3 ? 'br' : safe ? 'sr' : 'br', me = best[CL.num], mine = me && me[f]; if (mine === undefined) return;
   const cs = Object.values(best).filter(c => c[f] !== undefined), vals = cs.map(c => c[f]);
   const rank = 1 + cs.filter(c => stage === 3 ? (c[f] > mine || (c[f] === mine && c[fr] < me[fr])) : c[f] < mine).length;
   const tip = stage === 3 ? '잘못 누르지 않고 끝내면 🛡 안전왕에 올라가요' : '안 넘어지고 깃발을 다 모으면 🛡 안전왕에 올라가요';

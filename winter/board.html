@@ -286,6 +286,7 @@ function people(D) {
 const label = (p, nk) => { nk = nk === undefined ? p.nick : nk; return (p.warn ? "<em title=\"폰 2대에서 같은 번호\">⚠</em>" : "") + esc(p.n + "번" + (nk && !view().H[p.n] ? " " + nk : "")); };
 function ranks(ps, k) {
   const has = ps.filter(p => p.s[k] && p.s[k].b !== undefined), c = cmp(k);
+  if (k === 3) { const all3 = has.slice().sort((a, b) => c(a.s[k].b, b.s[k].b) || (a.s[k].br || 0) - (b.s[k].br || 0) || a.n - b.n); all3.forEach(p => { p.s[k].s = p.s[k].b; p.s[k].ns = p.s[k].nb; }); return { pod: all3, fast: all3[0] || null, all: all3, n: has.length }; }   // 13차: 안전요원은 잘못 눌러도 모두 시상대 (가장 높은 점수 순)
   const pod = has.filter(p => p.s[k].s !== undefined).sort((a, b) => c(a.s[k].s, b.s[k].s) || (a.s[k].sr || 0) - (b.s[k].sr || 0) || a.n - b.n);
   const fast = has.slice().sort((a, b) => c(a.s[k].b, b.s[k].b) || (a.s[k].br || 0) - (b.s[k].br || 0) || a.n - b.n)[0] || null;
   const all = pod.concat(has.filter(p => p.s[k].s === undefined).sort((a, b) => c(a.s[k].b, b.s[k].b) || (a.s[k].br || 0) - (b.s[k].br || 0) || a.n - b.n));
