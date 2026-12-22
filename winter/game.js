@@ -2949,11 +2949,12 @@ function gAccident(a) {
 }
 // 잡았을 때: 삐빅! + 얼음땡처럼 얼었다가 녹아요
 function gCatch(a, cx, cy) {
+  const early = gHidNow(a), lv = gLv(a), rt = Math.max(0, a.t);   // 얼리기 전에 몇 단계였는지 먼저 봐요
   a.st = 'frozen'; a.t = 0; a.sk.lines.visible = false; a.sk.ice.visible = true; a.sk.ice.scale.set(1, 1.55, 1); a.sk.ice.material.opacity = 0.6;
   // 12차: 일찍 잡을수록 점수 (👀 안 빛날 때 +20 · 🟡 +15 · 🟠 +10 · 🔴 +5) + 연속 덤 (최대 +5)
-  const early = gHidNow(a), lv = gLv(a), base = early ? 20 : [15, 10, 5][lv];
+  const base = early ? 20 : [15, 10, 5][lv];
   G.ok++; G.streak++; const pts = base + Math.min(5, G.streak - 1); G.score += pts;
-  G.rts.push(Math.max(0, a.t)); if (early) G.early++;
+  G.rts.push(rt); if (early) G.early++;
   gWhistle(); setTimeout(() => sfxIce(), 120); gRipple(cx, cy, 'ok big'); gShake(); gPop(cx, cy - 40, '+' + pts, 'plus ' + (early ? 'e' : 'l' + lv)); gSnow(cx, cy);
   if (early) { gPop(cx, cy - 92, '👀 미리 알아챘어요!', 'early'); gSpark(cx, cy, 8, '✨'); }
   gBub(a, '<b>' + GT[a.act][0] + ' ' + GT[a.act][3] + '</b><span>🔔 ' + GT[a.act][2] + '</span>', 'ok', 2.4, true);
@@ -3337,6 +3338,6 @@ window.__g = {
   S, P, inp, FLAGS, START, THREE, camera, scene, renderer, friends, ringNPCs, beginners, gateNPCs,
   step(sec) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) tick(1 / 60); },
   advance(sec) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) tick(1 / 60); render(); },
-  G, GC, gCamReset, titleLocks, CL, entShow, postRec, showMyRank, endingsSeen, raceRows, raceLoser, safeSpeed, NF, flagList: () => FL.slice(0, NF()), RINK_FIN, renderResult, hitCones, zoneInfo, tap: (x, y) => gTapAt(x, y), get pool() { return G.pool; }, skiFlagPool,
+  G, GC, gCamReset, titleLocks, CL, entShow, postRec, showMyRank, endingsSeen, raceRows, raceLoser, safeSpeed, NF, flagList: () => FL.slice(0, NF()), RINK_FIN, renderResult, hitCones, zoneInfo, tap: (x, y) => gTapAt(x, y), catchAt: a => gCatch(a, 0, 0), get pool() { return G.pool; }, skiFlagPool,
   render, resetRun, setLevel, enterLevel, crash, liftScene, toast, say, startRunN, enterShelter, goHome, randomizeFlags, finish, sdRR, BEGIN, ROUGH, KIOSK, skiNPCs, skiBeg, skiKids, skiSit, skiCrowd, dasher, SKI, HUT, KIDS, CLOSED, skiZc, skiY, skiTrees, SKI_GATES, rinkFlagPool, finG, CRSD, get LV() { return LV; }
 };
