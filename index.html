@@ -312,7 +312,7 @@ const ROOM_RE = /^[A-HJ-NP-Z2-9]{4}$/;
 const PEN = 20, SALT = "tjmr66-safety", KEY = "year-escape-v3";
 const HINT_SEC = {lock:90,num:90,remote:90,valve:90,choice:90,pchoice:90,text:90,multi:150,ox:150,pack:150,room:150,order:150,use:150,map:180,sign:180,door:180,spot:180,grid:180};
 const HINT_LABEL = {lock:"자물쇠",num:"자물쇠",remote:"장치",valve:"장치",choice:"선택",pchoice:"그림 고르기",text:"쓰기",multi:"카드",ox:"O/X",pack:"찾기",room:"찾기",order:"순서",use:"가방",map:"지도",sign:"찾기",door:"찾기",spot:"지도",grid:"지도"};
-const MAXN = 30; // 칠판 순위판(Firebase 규칙)이 받는 번호: 1~30
+const MAXN = 35; // 칠판 순위판(Firebase 규칙)이 받는 번호: 1~35
 
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

@@ -11,7 +11,7 @@
         },
         "p": {
           "$n": {
-            ".write": "newData.exists() && root.child('rooms/' + $room + '/meta').exists() && $n.matches(/^([1-9]|[12][0-9]|30)$/)",
+            ".write": "newData.exists() && root.child('rooms/' + $room + '/meta').exists() && $n.matches(/^([1-9]|[12][0-9]|3[0-5])$/)",
             ".validate": "newData.hasChildren(['s', 't', 'at']) && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
             "s": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 23" },
             "t": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000" },

@@ -133,7 +133,7 @@ main{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:18px;p
 {
 const DB="https://year-escape-default-rtdb.asia-southeast1.firebasedatabase.app/";
 const SALT="tjmr66-safety", PEN=20, TOTAL=23, KEY="year-escape-board";
-const NUMS=Array.from({length:30},(_,i)=>i+1);
+const NUMS=Array.from({length:35},(_,i)=>i+1),BASE=30;
 const CH=[["봄",7,"var(--c0)"],["여름",6,"var(--c1)"],["겨울",5,"var(--c2)"],["학교",5,"var(--c3)"]];
 const TITLES=["생존 가방 챙기기","연기를 발견했다!","국가지점번호 알리기","어느 길로 대피할까?","연기가 몰려와요!","길이 막혔어요!","집에 돌아와서","에어컨 리모컨","마트는 언제 갈까?","물이 차오른다!","어느 문으로 나갈까?","차만 빼고 올게","친구가 쓰러졌어요!","어떤 특보일까?","정전된 밤 버티기","빙판길 나가기 전","할머니 댁 가는 길","휴대폰이 꺼졌다!","교실이 흔들려요!","가스 밸브 잠그기","복도 탈출","연기 속을 지날 때","운동장에서 기다리는 중"];
 const CHARS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -209,7 +209,10 @@ function draw(before,snapshot){
  // 계절 띠
  $("#zones").innerHTML=`<span></span><div class="bar">${CH.map(([nm,k,c])=>`<div style="flex:${k};background:${c}">${nm}</div>`).join("")}</div><span class="d" style="text-align:center;color:var(--warn);font-size:20px">🏁 탈출</span>`;
  const fin=[];
- $("#lanes").innerHTML=NUMS.map(n=>{
+ // 기본 30줄, 31~35번은 들어온 학생만 줄을 더해요
+ const shown=NUMS.filter(n=>n<=BASE||P[n]);
+ $("#lanes").style.gridTemplateRows=`repeat(${shown.length},minmax(0,1fr))`;
+ $("#lanes").innerHTML=shown.map(n=>{
   const r=P[n],v=verify(n,r),s=r?Math.min(TOTAL,r.s|0):0;
   if(v)fin.push(v);
   const pct=v?100:s/TOTAL*100;
