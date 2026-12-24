@@ -312,7 +312,7 @@ const ROOM_RE = /^[A-HJ-NP-Z2-9]{4}$/;
 const PEN = 20, SALT = "tjmr66-safety", KEY = "year-escape-v3";
 const HINT_SEC = {lock:90,num:90,remote:90,valve:90,choice:90,pchoice:90,text:90,multi:150,ox:150,pack:150,room:150,order:150,use:150,map:180,sign:180,door:180,spot:180,grid:180};
 const HINT_LABEL = {lock:"자물쇠",num:"자물쇠",remote:"장치",valve:"장치",choice:"선택",pchoice:"그림 고르기",text:"쓰기",multi:"카드",ox:"O/X",pack:"찾기",room:"찾기",order:"순서",use:"가방",map:"지도",sign:"찾기",door:"찾기",spot:"지도",grid:"지도"};
-const NUMS = Array.from({length:30},(_,i)=>i+1).filter(n=>n!==8);
+const MAXN = 30; // 칠판 순위판(Firebase 규칙)이 받는 번호: 1~30
 
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1239,15 +1239,18 @@ function startScreen(){
   <h2 style="font-size:26px">방 코드</h2>
   <input id="room" class="num" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="칠판의 4자리" aria-label="방 코드" style="max-width:220px;margin:8px auto;display:block;text-transform:uppercase">
   <p id="rmsg" style="min-height:22px;margin:0;font-weight:700"></p>
-  <h2 style="font-size:26px">내 번호를 고르세요</h2>
-  <div class="nums">${NUMS.map(n=>`<button data-n="${n}">${n}</button>`).join("")}</div>
-  <button class="btn" id="go" disabled>번호를 골라 주세요</button>
+  <h2 style="font-size:26px">내 번호를 입력하세요</h2>
+  <input id="mynum" class="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="1~${MAXN}" aria-label="내 번호" style="max-width:160px;margin:8px auto 12px;display:block">
+  <button class="btn" id="go" disabled>번호를 입력해 주세요</button>
   <p style="margin-top:14px"><button class="ghost" id="solo" style="font-size:14px">방 코드 없이 혼자 연습하기</button></p>
  </div></section>`;
  const rm=$("#room"),q=new URLSearchParams(location.search).get("room");
  if(q)rm.value=q.toUpperCase().slice(0,4);
  rm.oninput=()=>{rm.value=rm.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4);$("#rmsg").textContent=""};
- document.querySelectorAll(".nums button").forEach(b=>b.onclick=()=>{pickN=+b.dataset.n;document.querySelectorAll(".nums button").forEach(x=>x.classList.toggle("sel",x===b));const g=$("#go");g.disabled=false;g.textContent=`${pickN}번으로 시작하기`});
+ pickN=null;const mn=$("#mynum");
+ mn.oninput=()=>{mn.value=mn.value.replace(/[^0-9]/g,"").replace(/^0+/,"").slice(0,2);const v=+mn.value,ok=v>=1&&v<=MAXN,g=$("#go");
+  pickN=ok?v:null;g.disabled=!ok;g.textContent=ok?`${v}번으로 시작하기`:mn.value?`번호는 1~${MAXN}이에요`:"번호를 입력해 주세요"};
+ mn.onkeydown=e=>{if(e.key==="Enter"&&pickN)$("#go").click()};
  const ask=room=>modal(`<h2 style="font-size:28px">${room?`방 ${room} · `:"연습 · "}${pickN}번이 맞나요?</h2><p>시작하면 번호를 바꿀 수 없고, 바로 시간이 흘러요.</p>`,[["다시 고르기",null],["시작!",()=>{newGame(pickN,room);SFX.ok();render()}]]);
  $("#go").onclick=async()=>{ac();const room=rm.value,rmsg=$("#rmsg");
   if(!ROOM_RE.test(room)){rmsg.style.color="var(--bad)";rmsg.textContent="칠판에 보이는 방 코드 4자리를 입력하세요.";rm.focus();return}
@@ -1256,7 +1259,7 @@ function startScreen(){
    if(!j){rmsg.style.color="var(--bad)";rmsg.textContent="그런 방이 없어요. 코드를 다시 확인하세요.";return}}
   catch(e){rmsg.style.color="var(--bad)";rmsg.textContent="인터넷 연결을 확인하세요.";return}
   rmsg.textContent="";ask(room)};
- $("#solo").onclick=()=>{if(!pickN){$("#rmsg").style.color="var(--bad)";$("#rmsg").textContent="먼저 아래에서 번호를 골라 주세요.";return}ac();ask("")};
+ $("#solo").onclick=()=>{if(!pickN){$("#rmsg").style.color="var(--bad)";$("#rmsg").textContent="먼저 아래에 내 번호를 입력해 주세요.";$("#mynum").focus();return}ac();ask("")};
 }
 
 // ===== 결과 =====

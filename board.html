@@ -76,7 +76,7 @@ main{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:18px;p
 .zones,.lane{display:grid;grid-template-columns:54px minmax(0,1fr) 96px;align-items:center;gap:8px}
 .zones .bar{display:flex;height:30px;border-radius:8px;overflow:hidden;font-family:"Do Hyeon";font-size:20px;color:#1b1408}
 .zones .bar div{display:grid;place-items:center}
-.lanes{display:grid;grid-template-rows:repeat(29,minmax(0,1fr));gap:2px;min-height:0;padding-top:4px;overflow:hidden}
+.lanes{display:grid;grid-template-rows:repeat(30,minmax(0,1fr));gap:2px;min-height:0;padding-top:4px;overflow:hidden}
 .lane .n{font-family:"Do Hyeon";font-size:clamp(14px,2vh,22px);text-align:right;color:var(--mute)}
 .lane.on .n{color:var(--ink)}
 .track{position:relative;height:100%;min-height:0;border-radius:999px;background:linear-gradient(90deg,rgba(245,155,182,.16) 0 30.4%,rgba(255,154,74,.16) 30.4% 56.5%,rgba(143,211,255,.16) 56.5% 78.3%,rgba(255,107,91,.16) 78.3%)}
@@ -133,7 +133,7 @@ main{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:18px;p
 {
 const DB="https://year-escape-default-rtdb.asia-southeast1.firebasedatabase.app/";
 const SALT="tjmr66-safety", PEN=20, TOTAL=23, KEY="year-escape-board";
-const NUMS=Array.from({length:30},(_,i)=>i+1).filter(n=>n!==8);
+const NUMS=Array.from({length:30},(_,i)=>i+1);
 const CH=[["봄",7,"var(--c0)"],["여름",6,"var(--c1)"],["겨울",5,"var(--c2)"],["학교",5,"var(--c3)"]];
 const TITLES=["생존 가방 챙기기","연기를 발견했다!","국가지점번호 알리기","어느 길로 대피할까?","연기가 몰려와요!","길이 막혔어요!","집에 돌아와서","에어컨 리모컨","마트는 언제 갈까?","물이 차오른다!","어느 문으로 나갈까?","차만 빼고 올게","친구가 쓰러졌어요!","어떤 특보일까?","정전된 밤 버티기","빙판길 나가기 전","할머니 댁 가는 길","휴대폰이 꺼졌다!","교실이 흔들려요!","가스 밸브 잠그기","복도 탈출","연기 속을 지날 때","운동장에서 기다리는 중"];
 const CHARS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
